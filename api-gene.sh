@@ -1,0 +1,1 @@
+./vendor/bin/openapi --output app/docs/api.json app/Account/Command/ app/Account/Query/ . --exclude vendor --exclude app/

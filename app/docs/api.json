@@ -1,0 +1,396 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API documentation for all-talking.com",
+        "version": "1.0.0.0"
+    },
+    "paths": {
+        "/contactList_api": {
+            "post": {
+                "summary": "This endpoint listen to adding friend and fetching out total amount of friends",
+                "operationId": "2b3842f14acaa611c1133ab15ffcc94e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name_of_friend",
+                                    "user_name"
+                                ],
+                                "properties": {
+                                    "name_of_friend": {
+                                        "type": "string",
+                                        "example": "John Don"
+                                    },
+                                    "user_name": {
+                                        "type": "string",
+                                        "example": "Joel Goaln"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad resquest"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/deleteProfile_api": {
+            "post": {
+                "summary": "This endpoint listen to deleting of profile",
+                "operationId": "7a68bfb63a2ea7bd340400b55c9d8352",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "file",
+                                    "phone number"
+                                ],
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "example": "7347948943.png"
+                                    },
+                                    "phone number": {
+                                        "type": "string",
+                                        "example": "+7247565274"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad resquest"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/editProfile_api": {
+            "post": {
+                "summary": "This endpoint listen to uploading and editting of profile",
+                "operationId": "226bcd28a1d918152f17aefc4ee2ff7c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "file"
+                                ],
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "example": "840558585843.png"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad resquest"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/message_api": {
+            "post": {
+                "summary": "This endpoint is use to save, send and receive message to user",
+                "operationId": "d17fba58a219cf75b5cc5e0949d3434a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone number",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "phone number": {
+                                        "type": "string",
+                                        "example": "+329029290424"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "doen12345"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful"
+                    },
+                    "400": {
+                        "description": "bad request"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/register_api": {
+            "post": {
+                "summary": "This endpoint is used to register user",
+                "operationId": "776e00608ea82d9f2e8177642738ae76",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "full_name",
+                                    "phone_number",
+                                    "password",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string",
+                                        "example": "John Doen"
+                                    },
+                                    "phone_number": {
+                                        "type": "string",
+                                        "example": "+329029290424"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "doen12345"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "johnDoen01@gmail.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    },
+                    "400": {
+                        "description": "bad request"
+                    }
+                }
+            }
+        },
+        "/updateAccount_api": {
+            "post": {
+                "summary": "This endpoint listen to updating account",
+                "operationId": "dbe7130c2e223e6e55880a5ae6c7a7bd",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "full name",
+                                    "phone number",
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "full name": {
+                                        "type": "string",
+                                        "example": "Don John"
+                                    },
+                                    "phone number": {
+                                        "type": "string",
+                                        "example": "+2747847237"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "donjohn@gmail.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "3sd8ejk372"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad request"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/uploadStatus_api": {
+            "post": {
+                "summary": "This endpoint is use for uploading status",
+                "operationId": "0ea83230a5af9e544dc93d55308f9a38",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "user_name",
+                                    "file",
+                                    "description"
+                                ],
+                                "properties": {
+                                    "user_name": {
+                                        "type": "string",
+                                        "example": "donmoen"
+                                    },
+                                    "file": {
+                                        "type": "string",
+                                        "example": "2394384238324.png"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Thank you Jesus"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad request"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/getContact_api": {
+            "get": {
+                "tags": [
+                    "user name"
+                ],
+                "summary": "This endpoint is used for getting contact",
+                "description": "This endpoint returns all the available user name",
+                "operationId": "4aa4b72c253dbff70b78a584ce0f7cdd",
+                "parameters": [
+                    {
+                        "name": "user name",
+                        "in": "query",
+                        "description": "The user name searching for",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "johndon"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad request, missing parametr"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/login_api": {
+            "post": {
+                "summary": "This endpoint is used to login user",
+                "operationId": "3667757f3a11c29728e157467ebec162",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone_number",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "phone_number": {
+                                        "type": "string",
+                                        "example": "+329029290424"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "doen12345"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful"
+                    },
+                    "400": {
+                        "description": "bad request"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "user name",
+            "description": "user name"
+        }
+    ]
+}
