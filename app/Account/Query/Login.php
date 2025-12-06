@@ -58,7 +58,8 @@ class Login{
                     $pwd=$row['password'];
                     // echo $pwd;
                     // echo $passwaord;
-                  if( $pwd == $passwaord){
+                    $pwdver =password_verify($passwaord, $pwd);
+                  if( $pwdver){
                      echo json_encode(array("status"=>"success", "response"=>$row), JSON_PRETTY_PRINT);
                     http_response_code(200);
                     exit();
