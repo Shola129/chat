@@ -2,13 +2,13 @@
 namespace Chat\app\Middleware;
 
 class RegMid{
-    public function claenData($data){
+    public function cleanData($data){
         return htmlspecialchars(trim($data));
     }
 
     public function verfiyPwd($pwd){
         if(strlen($pwd) >= 6){
-            $hash=password_hash($pwd);
+            $hash=password_hash($pwd, PASSWORD_BCRYPT);
             return $hash;
         }
         else{

@@ -6,7 +6,7 @@ use PDO;
 use PDOException;
 use Chat\app\DTO\EditProfileDTO;
 use Chat\app\Middleware\EditProfileMid;
-
+use Chat\schema\DbConn;
 /**
  *   @OA\Post(
  *      path="/editProfile_api",
@@ -14,8 +14,9 @@ use Chat\app\Middleware\EditProfileMid;
  *      @OA\RequestBody(
  *          required=true,
  *          @OA\JsonContent(
- *              required={"file"},
- *              @OA\Property(property="file", type="string", example="840558585843.png")
+ *              required={"file", "phone_number"},
+ *              @OA\Property(property="file", type="string", example="840558585843.png"),
+ *              @OA\Property(property="phone_number", type="string", example="+0840858")
  *          )
  *      ),
  *      @oA\Response(
@@ -36,57 +37,42 @@ use Chat\app\Middleware\EditProfileMid;
 class EditProfile{
     private EditProfileDTO $dto;
     private EditProfileMid $mid;
-    
-    public function __construct(EditProfileDTO $d, EditProfileMid $m){
+    private $conn;
+    public function __construct(EditProfileDTO $d, EditProfileMid $m, PDO $db){    
         $this->dto=$d;
         $this->mid=$m;
+        $this->conn=$db;
     }
 
     public function editProfile(){
-        $file = $this->mid->cleanData($this->dto->file);
+       $file= $this->mid->cleanData($this->dto->file);
         $phone_number = $this->mid->cleanData($this->dto->phone_number);
         try{
-            $fileName = $file['name'];
-            $fileSize = $file['size'];
-            $fileType = $file['type'];
-            $basename =basename($fileName);
+            // $file=$_FILES[];
+            //$fileName =$file(array(['name']));
+            // $fileSize = $_FILES["$file"]['size'];
+            // $fileType = $_FILES["$file"]['type'];
+            $basename =basename($file);
             $ext = pathinfo($basename, PATHINFO_EXTENSION);
             $tolower =strtolower($ext);
-            $oldfile =$file['tmp_name'];
+            $oldfile =$_FILES["{$file}"]['tmp_name'];
             $time =strtotime(date("y|d|m h:s:i"));
             $hashTime = crc32($time);
             $dot ='.';
             $newFile =$basename.$hashTime.$dot.$tolower;
-            if(move_uploaded_file($oldfile, $newFile)){
-               // echo json_encode(array("status"=>"panding", "response"=>"file under verification"), JSON_PRETTY_PRINT);
-               // http_response_code(200);
-               /* if($fileType!=="png" || $fileType!=="jpg" || $fileType!=="peng" || $fileType!=="mp3"){
-                    echo json_encode(array("status"=>"failed", "response"=>"file format not supported or accepted"), JSON_PRETTY_PRINT);
-                    http_response_code(400);
-                    exit();
-                } */
-              /*  elseif($fileSize > $sizeAllowed){
-                    echo json_encode(array("status"=>"failed", "response"=>"file to big"), JSON_PRETTY_PRINT);
-                    http_response_code(400);
-                    exit();
-                } */
-                
-                    include($_SERVER['DOCUMENT_ROOT'].'/Schema/index.php');
-                    $upd = $connector;
-                    $upd ->prepare("UPDATE UserData SET profile_picture=':profile_picture' WHERE phone_number=':phone_number'");
-                    $upd ->bindParam(":profile_picture", $fileName, PDO::PARAM_STR);
+            if(move_uploaded_file($newFile, $oldfile)){
+                    $upd =$this->conn->prepare("UPDATE _userdata SET profile_picture=':profile_picture' WHERE phone_number=':phone_number'");
+                    $upd ->bindParam(":profile_picture", $file, PDO::PARAM_STR);
                     $upd ->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
                     $upd ->execute();
-                    if($upd){
-                       //echo json_encode(array("status"=>"success", "response"=>"upload successful"), JSON_PRETTY_PRINT);
-                       //http_response_code(200);
+                    if($upd->rowCount() > 1){
                        $sel=$upd;
-                       $sel->prepare("SELECT * FROM UserData WHERE phone_number=:phone_number");
+                       $sel->prepare("SELECT * FROM _userdata WHERE phone_number=:phone_number");
                        $sel->bindParam(":phone_number", $phone_number, POD::PARAM_STR);
                        $sel->execute();
                        if($sel->rowCount() > 0){
                         $feh=$sel;
-                        $fel->fetchAll(PDO::FETCH_ASSOC);
+                        $fel=$this->conn=fetchAll(PDO::FETCH_ASSOC);
                             $profile=$feh['profile_picture'];
                             echo json_encode(array("status"=>"success", "response"=>"$profile"), JSON_PRETTY_PRINT);
                             http_response_code(200);

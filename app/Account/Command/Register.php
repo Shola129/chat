@@ -6,7 +6,7 @@ use Chat\app\Middleware\RegMid;
 use PDO;
 use OpenApi\Annotations as OA;
 use PDOException;
-
+use Chat\schema\DbConn;
 /**
  *  @OA\Post(
  *      path="/register_api",
@@ -39,10 +39,11 @@ use PDOException;
 class Register{
     private RegDTO $dto;
     private RegMid $mid;
-
-    public function __construct(RegDTO $d , RegMid $m){
-        $this->dto = $d;
-        $this->mid = $m;
+    private $conn;
+    public function __construct(RegDTO $d , RegMid $m, PDO $db){
+        $this->dto=$d;
+        $this->mid=$m;
+        $this->conn=$db;
     }
 
     public function registerUser(){
@@ -50,33 +51,42 @@ class Register{
         $email = $this->mid->cleanData($this->dto->email);
         $phone_number = $this->mid->cleanData($this->dto->phone_number);
         $password = $this->mid->verfiyPwd($this->dto->password);
-        $user_name = $this->mid->genUserName();
-        include($_SERVER['DOCUMENT_ROOT'].'/Schema/index.php');
+        $user_name = $this->mid->genUserName($this->dto->email);
+        $profile = $this->mid->cleanData($this->dto->profile);
         try{
-            global $connector;
-            $checkNum = $connector;
-            $checkNum ->prepare("SELECT * FROM UserData WHERE phone_number=:phone_numer");
-            $checkNum ->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
-            $checkNum ->execute();
-            if($checkNum->rowCount() > 0){
-                echo json_encode(array("status"=>"fail", "response"=>"number already exist, go and register"), JSON_PRETTY_PRINT);
+            $sql=$this->conn->prepare("SELECT * FROM _userdata WHERE phone_number=:phone_number");
+            $sql->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
+            $sql->execute();
+            if($sql->rowCount() > 0){
+                echo json_encode(array("status"=>"failed", "response"=>"number already exist, go and login"), JSON_PRETTY_PRINT);
                 http_response_code(404);
                 exit();
             }
-            else{
-                $insert=$connector;
-                $insert->prepare("INSERT INTO UserData(phone_number, email, full_name, password, user_name)VALUE(:phone_number, :email, :full_name, :password, :user_name)");
-                $insert->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
-                $insert->bindParam(":email", $email, PDO::PARAM_STR);
-                $insert->bindParam(":full_name", $full_name, PDO::PARAM_STR);
-                $insert->bindParam(":password", $password, PDO::PARAM_STR);
-                $insert->bindParam(":user_name", $user_name, PDO::PARAM_STR);
-                $insert->execute();
-                if($insert){
-                    echo json_encode(array("status"=>"success", "response"=>"account created successfully"), JSON_PRETTY_PRINT);
-                    http_response_code(200);
+            elseif($sql->rowCount() < 1){
+                $chkEmail=$this->conn->prepare("SELECT * FROM _userdata WHERE email=:email");
+                $chkEmail->bindParam(":email", $email, PDO::PARAM_STR);
+                $chkEmail->execute();
+                if($chkEmail->rowCount() > 0){
+                    echo json_encode(array("status"=>"failed", "reponse"=>"email already exist"), JSON_PRETTY_PRINT);
+                    http_response_code(404);
                     exit();
                 }
+                else{
+                    // $insert=$connector;
+                    $insert=$this->conn->prepare("INSERT INTO _userdata(phone_number, email, full_name, password, user_name, profile)VALUE(:phone_number, :email, :full_name, :password, :user_name, :profile)");
+                    $insert->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
+                    $insert->bindParam(":email", $email, PDO::PARAM_STR);
+                    $insert->bindParam(":full_name", $full_name, PDO::PARAM_STR);
+                    $insert->bindParam(":password", $password, PDO::PARAM_STR);
+                    $insert->bindParam(":user_name", $user_name, PDO::PARAM_STR);
+                    $insert->bindParam(":profile", $profile, PDO::PARAM_STR);
+                    $insert->execute();
+                    if($insert){
+                        echo json_encode(array("status"=>"success", "response"=>"account created successfully"), JSON_PRETTY_PRINT);
+                        http_response_code(200);
+                        exit();
+                    }
+               }
             }
         }
         catch(Exception $error){

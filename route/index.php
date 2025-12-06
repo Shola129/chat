@@ -17,7 +17,7 @@ elseif($url==='/message_api'){
     require_once 'app/Account/Controller/MessageController.php';
 }
 elseif($url==='/contactList_api'){
-    require_once 'app/Acount/Controller/ContactListController.php';
+    require_once 'app/Account/Controller/ContactListController.php';
 }
 elseif($url==='/uploadStatus_api'){
     require_once 'app/Account/Controller/UploadStatusController.php';

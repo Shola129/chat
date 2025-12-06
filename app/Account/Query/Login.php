@@ -6,6 +6,7 @@ use PDO;
 use PDOException;
 use Chat\app\DTO\LogDTO;
 use Chat\app\Middleware\LogMid;
+use Chat\schema\DbConn;
 /**
  *  @OA\Post(
  *      path="/login_api",
@@ -34,43 +35,43 @@ use Chat\app\Middleware\LogMid;
  */
 
 class Login{
+//    private General $conn;
     private LogDTO $LogDTO;
     private LogMid $LogMid;
-
-    public function __construct(LogDTO $d, LogMid $m){
+    private $conn;
+    public function __construct(LogDTO $d, LogMid $m, PDO $db){
         $this->LogDTO=$d;
         $this->LogMid=$m;
+        $this->conn=$db;
     }
 
     public function loginUser(){
         $phone_number = $this->LogMid->cleanData($this->LogDTO->phone_number);
         $passwaord  = $this->LogMid->verifyPwd($this->LogDTO->password);
-
-        include($_SERVER['DOCUMENT_ROOT'].'/Schema/index.php');
         try{
-            global $connector;
-            $checkNumber=$connector;
-            $checkNumber->prepare("SELECT * FROM LoginTable WHERE phone_number=:phone_number and pwd=:pwd");
-            $checkNumber->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
-             $checkPwd->bindParam(":pwd", $passwaord, PDO::PARAM_STR);
-            $checkNumber->execute();
-            if($checkNumber->rowCount() > 0){
-                $checkNumber=$feh;
-                $feh->fetch(PDO::FETCH_ASSOC);
-                $chkPwd = $feh['password'];
-                if($chkPwd == $passwaord){
-                    echo json_encode(array("status"=>"success", "response"=>"can be authorized in"), JSON_PRETTY_PRINT);
+            $sql=$this->conn->prepare("SELECT * FROM _userdata WHERE phone_number=:phone_number");
+            $sql->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
+            $sql->execute();
+            if($sql->rowCount() > 0){
+                $feh=$sql->fetchAll(PDO::FETCH_ASSOC);   
+                foreach($feh as $row){
+                    $pwd=$row['password'];
+                    // echo $pwd;
+                    // echo $passwaord;
+                  if( $pwd == $passwaord){
+                     echo json_encode(array("status"=>"success", "response"=>$row), JSON_PRETTY_PRINT);
                     http_response_code(200);
                     exit();
-                }
-                else{
-                    echo json_encode(array("status"=>"fail", "response"=>"incorrect password"), JSON_PRETTY_PRINT);
+               }
+               else{
+                    echo json_encode(array("status"=>"failed", "response"=>"incorrect password"), JSON_PRETTY_PRINT);
                     http_response_code(400);
                     exit();
-                }
+               }
             }
+        }
             else{
-                echo json_encode(array("status"=>"fail", "response"=>"phone number not found please go and register"), JSON_PRETTY_PRINT);
+                echo json_encode(array("status"=>"failed", "response"=>"phone number not found please move to the register"), JSON_PRETTY_PRINT);
                 http_response_code(400);
                 exit();
             }

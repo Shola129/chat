@@ -15,17 +15,17 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "name_of_friend",
-                                    "user_name"
+                                    "user_name",
+                                    "friends"
                                 ],
                                 "properties": {
-                                    "name_of_friend": {
-                                        "type": "string",
-                                        "example": "John Don"
-                                    },
                                     "user_name": {
                                         "type": "string",
                                         "example": "Joel Goaln"
+                                    },
+                                    "friends": {
+                                        "type": "string",
+                                        "example": "John Don"
                                     }
                                 },
                                 "type": "object"
@@ -57,16 +57,16 @@
                             "schema": {
                                 "required": [
                                     "file",
-                                    "phone number"
+                                    "email"
                                 ],
                                 "properties": {
                                     "file": {
                                         "type": "string",
                                         "example": "7347948943.png"
                                     },
-                                    "phone number": {
+                                    "email": {
                                         "type": "string",
-                                        "example": "+7247565274"
+                                        "example": "johnDn01@gmail.com"
                                     }
                                 },
                                 "type": "object"
@@ -97,12 +97,17 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "file"
+                                    "file",
+                                    "phone_number"
                                 ],
                                 "properties": {
                                     "file": {
                                         "type": "string",
                                         "example": "840558585843.png"
+                                    },
+                                    "phone_number": {
+                                        "type": "string",
+                                        "example": "+0840858"
                                     }
                                 },
                                 "type": "object"
@@ -233,7 +238,7 @@
                                 "properties": {
                                     "full name": {
                                         "type": "string",
-                                        "example": "Don John"
+                                        "example": "Shola Daniel"
                                     },
                                     "phone number": {
                                         "type": "string",

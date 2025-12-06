@@ -8,10 +8,17 @@ class LogMid{
       public function verifyPwd($pwd){
         if(strlen($pwd) >= 6){
             $hash = password_hash($pwd, PASSWORD_BCRYPT);
-            return $hash;
+            $chk = password_verify($hash, $pwd);
+            if($chk){
+                return "success";
+            }
+            else{
+                return "failed";
+            }
         }
         else{
-            return json_encode(array("status"=>"fail", "response"=>"password must be aleast 6 or more characters"), JSON_PRETTY_PRINT);
+            echo json_encode(array("status"=>"fail", "response"=>"password must be aleast 6 or more characters"), JSON_PRETTY_PRINT);
+             exit();
         }          
 
     }

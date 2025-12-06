@@ -6,7 +6,7 @@ class RegDTO{
     public $email;
     public $phone_number;
     public $password;
-
+    public $profile;
     public function __construct(array $dataIn){
         $getData = get_object_vars($this);
         foreach($getData as $key=>$val){

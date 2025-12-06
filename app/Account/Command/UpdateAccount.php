@@ -6,7 +6,7 @@ use Chat\app\Middleware\UpdateAccountMid;
 use PDO;
 use PDOException;
 use OpenApi\Annotations as OA;
-
+use Chat\schema\DbConn;
 /**
  *  @OA\Post(
  *      path="/updateAccount_api",
@@ -15,7 +15,7 @@ use OpenApi\Annotations as OA;
  *          required=true,
  *          @OA\JsonContent(  
  *              required={"full name", "phone number", "email", "password"},
- *              @OA\Property(property="full name", type="string", example="Don John"),
+ *              @OA\Property(property="full name", type="string", example="Shola Daniel"),
  *              @OA\Property(property="phone number", type="string", example="+2747847237"),
  *              @OA\Property(property="email", type="string", example="donjohn@gmail.com"),
  *              @OA\Property(property="password", type="string", example="3sd8ejk372")
@@ -39,45 +39,48 @@ use OpenApi\Annotations as OA;
 class UpdateAccount{
     private UpdateAccountDTO $dto;
     private UpdateAccountMid $mid;
-
-    public function __construct(UpdateAccountDTO $d, UpdateAccountMid $m){
+    private  $conn;
+    public function __construct(UpdateAccountDTO $d, UpdateAccountMid $m, PDO $db){
        $this->dto=$d;
        $this->mid=$m;
+       $this->conn=$db;
     }
 
     public function updateAccount(){
         $full_name = $this->mid->cleanData($this->dto->full_name);
         $email = $this->mid->cleanData($this->dto->email);
-        $pass_word = $this->mid->cleanData($this->dto->password);
+     $pass_word = $this->mid->cleanData($this->dto->password);
         $phone_number = $this->mid->cleanData($this->dto->phone_number);
+        $pass_word =$this->mid->verfiyPwd($this->dto->password);
         try{
-            include($_SERVER['DOCUMENT_ROOT'].'/Schema/index.php');
-            $upd = $connector;
-            $upd->prepare("UPDATE UserData SET full_name=':full_name', _password=':_password', phone_number=':phone_number' WHERE email=':email'");
-            $upd->bindParam(":full_name", $full_name, PDO::PARAM_STR);
-            $upd->bindParam(":_password", $pass_word, PDO::PARAM_STR);
-            $upd->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
-            $upd->bindParam(":email", $email, PDO::PARAM_STR);
-            $upd->execute();
-            if($upd){
-                $sel=$upd;
-                $sel->bindParam("SELECT * FROM UserData WHERE email=:email");
-                $sel->execute();
-                if($sel->rowCount() > 0){
-                    $feh=$sel;
-                    $feh->fetchAll(PDO::FETCH_ASSOC);
-                    $phoneFech=$feh['phone_number'];
-                    $full_nameFeh=$feh['full_name'];
-                    $pass_wordFeh=$feh['_password'];
-                    $emailFech=$feh['email'];
-                    $hold=array("phone number"=>"$phoneFech", "full name"=>"$full_nameFeh", "password"=>"$pass_wordFeh", "email"=>"$emailFech");
-                    echo json_encode(array("status"=>"success", "response"=>"$hold"), JSON_PRETTY_PRINT);
-                    http_response_code(200);
-                    exit();
-                }
+            $selmail=$this->conn->prepare("SELECT * FROM  _userdata WHERE email=:email");
+            $selmail->bindParam(":email", $email, PDO::PARAM_STR);
+            $selmail->execute();
+            if($selmail->rowCount() > 0){
+             $upd=$selmail;
+                 $upd=$this->conn->prepare("UPDATE _userdata 
+                                            SET full_name=:full_name, password=:password, phone_number=:phone_number 
+                                            WHERE email=:email");
+                 $upd->bindParam(":full_name", $full_name, PDO::PARAM_STR);
+                 $upd->bindParam(":password", $pass_word, PDO::PARAM_STR);
+                 $upd->bindParam(":phone_number", $phone_number, PDO::PARAM_STR);
+                 $upd->bindParam(":email", $email, PDO::PARAM_STR);
+                 $upd->execute();
+                 if($upd->rowCount() > 0){
+                     $sel=$upd;
+                     $sel=$this->conn->prepare("SELECT * FROM _userdata WHERE email=:email");
+                     $sel->bindParam(":email", $email, PDO::PARAM_STR);
+                     $sel->execute();
+                     if($sel->rowCount() > 0){
+                         $feh=$sel->fetchAll(PDO::FETCH_ASSOC);
+                         echo json_encode(array("status"=>"success", "response"=>$feh), JSON_PRETTY_PRINT);
+                         http_response_code(200);
+                         exit();
+                     }
+                 }
             }
             else{
-                echo json_encode(array("status"=>"failed","response"=>"updating failed"), JSON_PRETTY_PRINT);
+                echo json_encode(array("status"=>"failed","response"=>"email not found"), JSON_PRETTY_PRINT);
                 http_response_code(400);
                 exit();
             }
