@@ -2,7 +2,7 @@
 namespace Chat\app\DTO;
 
 class LogDTO{
-    public $phone_number;
+    public $data;
     public $password;
     public function __construct(array $dataIn){
         $getData =get_object_vars($this);

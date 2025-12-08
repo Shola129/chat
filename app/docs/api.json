@@ -5,47 +5,6 @@
         "version": "1.0.0.0"
     },
     "paths": {
-        "/contactList_api": {
-            "post": {
-                "summary": "This endpoint listen to adding friend and fetching out total amount of friends",
-                "operationId": "2b3842f14acaa611c1133ab15ffcc94e",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "user_name",
-                                    "friends"
-                                ],
-                                "properties": {
-                                    "user_name": {
-                                        "type": "string",
-                                        "example": "Joel Goaln"
-                                    },
-                                    "friends": {
-                                        "type": "string",
-                                        "example": "John Don"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "success"
-                    },
-                    "400": {
-                        "description": "bad resquest"
-                    },
-                    "500": {
-                        "description": "internal server error"
-                    }
-                }
-            }
-        },
         "/deleteProfile_api": {
             "post": {
                 "summary": "This endpoint listen to deleting of profile",
@@ -98,16 +57,57 @@
                             "schema": {
                                 "required": [
                                     "file",
-                                    "phone_number"
+                                    "email"
                                 ],
                                 "properties": {
                                     "file": {
                                         "type": "string",
                                         "example": "840558585843.png"
                                     },
-                                    "phone_number": {
+                                    "email": {
                                         "type": "string",
-                                        "example": "+0840858"
+                                        "example": "example@gmail.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad resquest"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/friends_api": {
+            "post": {
+                "summary": "This endpoint listen to adding friend and fetching out total amount of friends",
+                "operationId": "641e479398f4b601bacee3f9eea93c02",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "user_name",
+                                    "friend"
+                                ],
+                                "properties": {
+                                    "user_name": {
+                                        "type": "string",
+                                        "example": "Nelson Madela"
+                                    },
+                                    "friend": {
+                                        "type": "string",
+                                        "example": "Shola Daniel"
                                     }
                                 },
                                 "type": "object"
@@ -230,20 +230,12 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "full name",
-                                    "phone number",
                                     "email",
-                                    "password"
+                                    "password",
+                                    "phone_number",
+                                    "full_name"
                                 ],
                                 "properties": {
-                                    "full name": {
-                                        "type": "string",
-                                        "example": "Shola Daniel"
-                                    },
-                                    "phone number": {
-                                        "type": "string",
-                                        "example": "+2747847237"
-                                    },
                                     "email": {
                                         "type": "string",
                                         "example": "donjohn@gmail.com"
@@ -251,6 +243,14 @@
                                     "password": {
                                         "type": "string",
                                         "example": "3sd8ejk372"
+                                    },
+                                    "phone_number": {
+                                        "type": "string",
+                                        "example": "0900802377"
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "example": "Tomide marthins"
                                     }
                                 },
                                 "type": "object"
@@ -360,13 +360,13 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "phone_number",
+                                    "data",
                                     "password"
                                 ],
                                 "properties": {
-                                    "phone_number": {
+                                    "data": {
                                         "type": "string",
-                                        "example": "+329029290424"
+                                        "example": "example@gmail.com"
                                     },
                                     "password": {
                                         "type": "string",

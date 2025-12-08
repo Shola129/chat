@@ -1,7 +1,7 @@
 <?php
 namespace Chat\app\Middleware;
 
-class ContactListMid{
+class FriendsMid{
     public function cleanData($data){
         return htmlspecialchars(trim($data));
     }

@@ -45,7 +45,7 @@ class DeleteProfile{
     }
 
     public function deleteProfile(){
-        $file = $this->mid->cleanData($this->dto->file);
+        // $file = $this->mid->cleanData($this->dto->file);
         $email = $this->mid->cleanData($this->dto->email);
         try{
              //include($_SERVER['DOCUMENT_ROOT'].'/Schema/index.php');
@@ -79,7 +79,7 @@ class DeleteProfile{
             }
     }
         catch(PDOException $error){
-            echo json_encode(array("status"=>"failed", "response"=>"something went wrong your code"), JSON_PRETTY_PRINT);
+            echo json_encode(array("status"=>"fail", "response"=>$error->getMessage()), JSON_PRETTY_PRINT);
             http_response_code(400);
             exit();
         }

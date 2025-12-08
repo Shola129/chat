@@ -8,7 +8,7 @@ class RegMid{
 
     public function verfiyPwd($pwd){
         if(strlen($pwd) >= 6){
-            $hash=password_hash($pwd, PASSWORD_BCRYPT);
+            $hash=md5($pwd);
             return $hash;
         }
         else{

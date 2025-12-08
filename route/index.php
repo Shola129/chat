@@ -16,9 +16,6 @@ elseif($url==='/getContact_api'){
 elseif($url==='/message_api'){
     require_once 'app/Account/Controller/MessageController.php';
 }
-elseif($url==='/contactList_api'){
-    require_once 'app/Account/Controller/ContactListController.php';
-}
 elseif($url==='/uploadStatus_api'){
     require_once 'app/Account/Controller/UploadStatusController.php';
 }
@@ -31,7 +28,7 @@ elseif($url==='/updateAccount_api'){
 elseif($url==='/deleteProfile_api'){
     require_once 'app/Account/Controller/DeleteProfileController.php';
 }
-elseif($url=='/upload'){
-
+elseif($url==='/friends_api'){
+    require_once 'app/Account/Controller/FriendController.php';
 }
 ?>

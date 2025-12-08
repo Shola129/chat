@@ -14,7 +14,6 @@ class DbConn{
         $dns="mysql:host={$this->host};dbname={$this->dbname}";
         $this->connection=new PDO($dns, $this->user, $this->password);
         $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        echo "success";
       }
       catch(PDOException $e){
         echo "Connection failed".$e->getMessage();

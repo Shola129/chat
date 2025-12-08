@@ -109,7 +109,7 @@ class UploadStatus{
             }
         }
         catch(PDOException $error){
-            echo json_encode(array("status"=>"failed", "response"=>"something went your code"), JSON_PRETTY_PRINT).$error->getMessage();
+            echo json_encode(array("status"=>"fail", "response"=>$error->getMessage()), JSON_PRETTY_PRINT);
             http_response_code(400);
             exit();
         }

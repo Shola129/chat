@@ -90,7 +90,7 @@ class Register{
             }
         }
         catch(Exception $error){
-            echo json_encode(array("status"=>"fail", "response"=>"something went wrong with your code"), JSON_PRETTY_PRINT).$error->getMessage();
+            echo json_encode(array("status"=>"fail", "response"=>$error->getMessage()), JSON_PRETTY_PRINT);
         }
     }
 }

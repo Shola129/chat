@@ -7,11 +7,11 @@ class UpdateAccountMid{
     }
      public function verfiyPwd($pwd){
         if(strlen($pwd) >= 6){
-            $hash=password_hash($pwd, PASSWORD_BCRYPT);
+            $hash=md5($pwd);
             return $hash;
         }
         else{
-            return json_encode(array("status"=>"fail", "response"=>"password must be aleast 6 or more characters"), JSON_PRETTY_PRINT);
+            echo json_encode(array("status"=>"fail", "response"=>"password must be aleast 6 or more characters"), JSON_PRETTY_PRINT);
         }
     }
 }
