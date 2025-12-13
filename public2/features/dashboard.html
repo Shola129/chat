@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Chats — Landing</title>
+        <link rel="stylesheet" href="../css/style.css" />
+        <link rel="stylesheet" href="../css/index.css">
+        <script src="../js/jquery.js"></script>
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      </head>
+      <body>
+        <div class="app">
+          <aside class="sidebar">
+            <div class="sidebar-header">
+               <h4><i class="fas fa-comments"></i> ALL TALKING</h4>
+              <div class="left">
+                <div class="avatar small" id="profile"></div>
+                <div class="brand" id="fullname"></div>
+                <div id="username" class="brand"></div>
+              </div>
+            </div>
+           <section class="display-chat">
+                       <div class="search">
+              <input id="searchInput" placeholder="Search or start new chat" />
+            </div>
+
+            <div class="chat-list" id="chatList">
+             <div id="talk"></div>
+              <!-- Chat items (sample) -->
+              <!-- <div class="chat-item" data-room="general">
+                <div class="avatar">G</div>
+                <div class="meta">
+                  <div class="title">General</div>
+                  <div class="last">Welcome to the general chat</div>
+                </div>
+                <div class="right-meta">
+                  <div class="time">now</div>
+                </div>
+              </div>
+
+              <div class="chat-item" data-room="support">
+                <div class="avatar">S</div>
+                <div class="meta">
+                  <div class="title">Support</div>
+                  <div class="last">We will help you shortly</div>
+                </div>
+                <div class="right-meta">
+                  <div class="time">9:12</div>
+                  <div class="badge">2</div>
+                </div>
+              </div>
+
+              <div class="chat-item" data-room="private">
+                <div class="avatar">P</div>
+                <div class="meta">
+                  <div class="title">Private Room</div>
+                  <div class="last">(Invite only)</div>
+                </div>
+                <div class="right-meta">
+                  <div class="time">yesterday</div>
+                </div>
+              </div> -->
+            </div>
+           </section>
+          </aside>
+          <div class="right">
+                <button id="newRoomBtn" class="btn-floating" title="New chat" aria-label="New chat">+</button>
+          </div>
+                  <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-comment"></i>
+                    <span>Chats</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="settings.html" class="nav-item active">
+                    <i class="fas fa-cog" style="color:#2563eb;"></i>
+                    <span style="color:#2563eb;">Settings</span>
+                </a>
+            </div>
+                  <main class="preview" id="previewPane">
+            <div class="empty">
+              <h2>Select a chat</h2>
+              <p>Choose a conversation from the left to open it.</p>
+            </div>
+          </main>
+        </div>
+      <script>
+         const ENDPOINT_URL = '/route/index.php';
+        const getUserName = localStorage.getItem("all-talking-user_name");
+        const getFullName = localStorage.getItem("all-talking-name");
+        const profile = localStorage.getItem("all-talking-profile");
+        document.getElementById("profile").innerHTML=profile;
+        document.getElementById("fullname").textContent=getFullName;
+        document.getElementById("username").innerHTML=`@${getUserName}`;
+        document.getElementById("profile").addEventListener("click", ()=>{
+          setTimeout(()=>{
+            window.location.href="profile.html";
+          },100)
+        })
+        // Minimal landing interactions
+        const chatList = document.getElementById('chatList');
+        const preview = document.getElementById('previewPane');
+        const talk = document.getElementById("talk");
+        if(talk.innerHTML.trim()===''){
+           talk.innerHTML="<h3>No conversations yet. Start a new chat!</h3>";
+          setTimeout(() => {
+             talk.style.display="none";
+          }, 10000);
+          console.log("no chat");
+        }
+        // Populate last messages from localStorage for each chat item.
+        // Also create missing chat items for rooms that exist only in localStorage (DMs created from contacts).
+        function populateLastMessages() {
+          // First update existing items
+          document.querySelectorAll('.chat-item').forEach(it => {
+            const room = it.dataset.room;
+            try {
+              const raw = localStorage.getItem('chat_last_' + room);
+              if (raw) {
+                const obj = JSON.parse(raw);
+                const lastEl = it.querySelector('.last');
+                if (lastEl) lastEl.textContent = obj.text;
+                const timeEl = it.querySelector('.time');
+                if (timeEl) timeEl.textContent = new Date(obj.ts).toLocaleTimeString();
+              }
+            } catch (e) {
+              // ignore
+            }
+          });
+
+          // Then scan localStorage for any chat_last_* keys and add missing items
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || !key.startsWith('chat_last_')) continue;
+            const room = key.replace('chat_last_', '');
+            // if already present, skip
+            if (document.querySelector(`.chat-item[data-room="${room}"]`)) continue;
+            try {
+              const raw = localStorage.getItem(key);
+              if (!raw) continue;
+              const obj = JSON.parse(raw);
+              // Derive a sensible title and avatar for DM rooms (e.g., dm-username)
+              let title = room;
+              let avatar = room.slice(0,2).toUpperCase();
+              if (room.startsWith('dm-')) {
+                const uname = room.slice(3);
+                title = uname.charAt(0).toUpperCase() + uname.slice(1);
+                avatar = uname.charAt(0).toUpperCase();
+              } else if (room.startsWith('room-')) {
+                title = 'Chat ' + room.slice(5);
+              }
+
+              const item = document.createElement('div');
+              item.className = 'chat-item';
+              item.dataset.room = room;
+              item.innerHTML = `
+                <div class="avatar">${avatar}</div>
+                <div class="meta">
+                  <div class="title">${title}</div>
+                  <div class="last">${obj.text}</div>
+                </div>
+                <div class="right-meta">
+                  <div class="time">${new Date(obj.ts).toLocaleTimeString()}</div>
+                </div>
+              `;
+              // Insert at top so recent chats show first
+              const list = document.getElementById('chatList');
+              list.insertBefore(item, list.firstChild);
+            } catch (e) {
+              // ignore malformed JSON
+            }
+          }
+        }
+
+        // initial population
+        populateLastMessages();
+
+        // Update UI when other tabs change localStorage
+        window.addEventListener('storage', (ev) => {
+          if (!ev.key) return;
+          if (!ev.key.startsWith('chat_last_')) return;
+          const room = ev.key.replace('chat_last_', '');
+          // find matching chat-item
+          let it = document.querySelector(`.chat-item[data-room="${room}"]`);
+          try {
+            const obj = JSON.parse(ev.newValue || '{}');
+            if (!it) {
+              // create a new item if it wasn't present
+              let title = room;
+              let avatar = room.slice(0,2).toUpperCase();
+              if (room.startsWith('dm-')) {
+                const uname = room.slice(3);
+                title = uname.charAt(0).toUpperCase() + uname.slice(1);
+                avatar = uname.charAt(0).toUpperCase();
+              } else if (room.startsWith('room-')) {
+                title = 'Chat ' + room.slice(5);
+              }
+              const item = document.createElement('div');
+              item.className = 'chat-item';
+              item.dataset.room = room;
+              item.innerHTML = `
+                <div class="avatar">${avatar}</div>
+                <div class="meta">
+                  <div class="title">${title}</div>
+                  <div class="last">${obj.text || ''}</div>
+                </div>
+                <div class="right-meta">
+                  <div class="time">${obj.ts ? new Date(obj.ts).toLocaleTimeString() : ''}</div>
+                </div>
+              `;
+              document.getElementById('chatList').insertBefore(item, document.getElementById('chatList').firstChild);
+              it = item;
+            } else {
+              const lastEl = it.querySelector('.last');
+              if (lastEl) lastEl.textContent = obj.text || '';
+              const timeEl = it.querySelector('.time');
+              if (timeEl) timeEl.textContent = obj.ts ? new Date(obj.ts).toLocaleTimeString() : '';
+            }
+          } catch (e) {
+            // ignore
+          }
+        });
+
+        function openRoom(room, openInNewTab = false) {
+          const url = `chat.html?room=${encodeURIComponent(room)}`;
+          if (openInNewTab) window.open(url, '_blank');
+          else window.location.href = url;
+        }
+
+        // Clicking a chat item opens the chat immediately (like WhatsApp).
+        chatList.addEventListener('click', (e) => {
+          const item = e.target.closest('.chat-item');
+          if (!item) return;
+          const room = item.dataset.room;
+          const newTab = e.ctrlKey || e.metaKey || e.shiftKey;
+          openRoom(room, newTab);
+        });
+
+        // CONTACTS: sample list. Replace this with a fetch() to your PHP endpoint if needed.
+        // Example to fetch from server:
+        // const contacts = await fetch('/contacts.php').then(r => r.json());
+        const CONTACTS = [
+          { username: 'alice', name: 'Alice Johnson' },
+          { username: 'bob', name: 'Bob Martin' },
+          { username: 'carla', name: 'Carla Diaz' },
+          { username: 'david', name: 'David Kim' },
+          { username: 'emma', name: 'Emma Lee' }
+        ];
+
+        // Create and open contacts modal
+        function openContactsModal() {
+          // Build list inside modal
+          const list = document.getElementById('contactsList');
+          list.innerHTML = '';
+          CONTACTS.forEach(c => {
+            const el = document.createElement('div');
+            el.className = 'contact-item';
+            el.dataset.username = c.username;
+            el.innerHTML = `<div class="avatar">${c.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()}</div><div class="info"><div class="name">${c.name}</div><div class="sub">@${c.username}</div></div>`;
+            // Open DM immediately when a contact is clicked. Hold Ctrl/Cmd/Shift to open in new tab.
+            el.addEventListener('click', (ev) => {
+              const newTab = ev.ctrlKey || ev.metaKey || ev.shiftKey;
+              const roomId = `dm-${c.username}`;
+              document.getElementById('contactsModal').classList.remove('open');
+              openRoom(roomId, newTab);
+            });
+            list.appendChild(el);
+          });
+
+          document.getElementById('contactsModal').classList.add('open');
+          document.getElementById('contactsSearch').value = '';
+          document.getElementById('startChatBtn').disabled = true;
+        }
+
+        // Hook up top-right plus button to open modal (instead of random room)
+        // document.getElementById('newRoomBtn').addEventListener('click', function(){
+          //  document.getElementById("newRoomBtn").style.display="none";
+          // openContactsModal();
+        // });
+
+        // Contacts modal handlers
+         document.getElementById('contactsClose').addEventListener('click', () => {
+           // Close modal and navigate back to landing page (index.html)
+         document.getElementById('contactsModal').style.display="none";
+           // Use relative path so it works when opened locally
+         window.location.href ='dashboard.html';
+       });
+       $("#contactsClose").on("Click", function(){
+        $("#contactsModal").hide();
+       })
+
+        document.getElementById('contactsSearch').addEventListener('input', (e) => {
+          const q = e.target.value.toLowerCase();
+          document.querySelectorAll('.contact-item').forEach(it => {
+            const name = it.querySelector('.name').textContent.toLowerCase();
+            const uname = it.dataset.username.toLowerCase();
+            it.style.display = (name.includes(q) || uname.includes(q)) ? '' : 'none';
+          });
+        });
+
+        document.getElementById('startChatBtn').addEventListener('click', () => {
+          const sel = document.querySelector('.contact-item.selected');
+          if (!sel) return;
+          const username = sel.dataset.username;
+          // Build a room id for private chat — you can change this scheme as you need
+          const roomId = `dm-${username}`;
+          openRoom(roomId);
+        });
+
+        // Simple search filter for left chat list
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          const q = e.target.value.toLowerCase();
+          document.querySelectorAll('.chat-item').forEach(it => {
+            const title = it.querySelector('.title').textContent.toLowerCase();
+            it.style.display = title.includes(q) ? '' : 'none';
+          });
+        });
+      </script>
+
+     
+      
+    </body>
+    <script>
+      // document.getElementById("closeModalBtn").addEventListener("click", function(){
+      //   document.getElementById("contactsModal").style.display="none";
+      //   document.getElementById("newRoomBtn").style.display="block";
+      // })
+      document.getElementById('newRoomBtn').addEventListener('click', function() {
+    // Open contacts in a popup window
+    const width = 800;
+    const height = 600;
+    const left = (screen.width - width) / 2;
+    const top = (screen.height - height) / 2;
+});
+      $("#newRoomBtn").on("click", function(){
+       window.location.href="contact.html";
+         openContactsModal();
+         $(this).hide();
+      });
+
+      $("#closeModalBtn").on("click", function(){
+        $("#contactsModal").hide();
+        $("#newRoomBtn").toggle();
+      })
+    </script>
+</html>

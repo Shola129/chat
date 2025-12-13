@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - ALL TALKING</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../js/script.js"></script>
+    <style>
+        .loading {
+            display: inline-block;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .form-control.error {
+            border-color: #dc3545;
+        }
+        
+        .form-control.success {
+            border-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card card">
+            <div class="auth-header">
+                <h1><i class="fas fa-comments"></i> ALL TALKING</h1>
+                <p>Create your account</p>
+            </div>
+            
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" id="name" class="form-control" required>
+                    <div class="error-message" id="nameError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control" required>
+                    <div class="error-message" id="emailError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" required placeholder="+1234567890">
+                    <div class="error-message" id="phoneError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-control" required>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="reg">
+                    Register
+                    <span id="loadingSpinner" style="display: none;">⏳</span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Login here</a></p>
+                <p><a href="../index.html">Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper functions
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+                document.getElementById(elementId.replace('Error', '')).classList.add('error');
+            }
+        }
+        
+        function clearError(elementId) {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.style.display = 'none';
+                const inputEl = document.getElementById(elementId.replace('Error', ''));
+                inputEl.classList.remove('error');
+                inputEl.classList.add('success');
+            }
+        }
+        
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        function validatePhone(phone) {
+            // Accepts: +1234567890, 1234567890, (123) 456-7890
+            const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,15}$/;
+            return phoneRegex.test(phone);
+        }
+        
+        function validatePassword(password) {
+            // At least 8 characters, one uppercase, one lowercase, one number
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
+            return passwordRegex.test(password);
+        }
+        
+        // Register function
+        async function registerData(fullname, email, phone, password) {
+            try {
+                console.log('Sending registration data:', { fullname, email, phone, password });
+                
+                const api = await fetch('/route/index.php', { // ✅ Fixed endpoint
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        action: "register", // ✅ Added action parameter
+                        full_name: fullname,
+                        email: email,
+                        phone_number: phone,
+                        password: password
+                    })
+                });
+                
+                console.log('Response status:', api.status);
+                
+                // Parse response
+                let response;
+                try {
+                    response = await api.json();
+                    console.log('Response data:', response);
+                } catch (parseError) {
+                    console.error('Failed to parse JSON:', parseError);
+                    throw new Error('Server returned invalid response');
+                }
+                
+                // Handle different status codes
+                if (api.ok) {
+                    if (response.status === "success") {
+                        // Store user data in localStorage
+                        localStorage.setItem("all-talking-name", fullname);
+                        localStorage.setItem("all-talking-email", email);
+                        localStorage.setItem("all-talking-phone", phone);
+                        
+                        // Generate profile initials
+                        const profile = fullname.split(' ')
+                            .map(n => n[0])
+                            .filter(Boolean)
+                            .slice(0,2)
+                            .join('')
+                            .toUpperCase();
+                        localStorage.setItem("all-talking-profile", profile);
+                        
+                        // Generate username (first part of email)
+                        const username = email.split('@')[0];
+                        localStorage.setItem("all-talking-username", username);
+                        
+                        alert('Registration successful! Redirecting to login...');
+                        window.location.href = "login.html";
+                        return true;
+                    } else {
+                        // Handle server-side validation errors
+                        const errorMsg = response.message || response.error || 'Registration failed';
+                        showError('emailError', errorMsg);
+                        return false;
+                    }
+                } else {
+                    // Handle HTTP errors
+                    let errorMessage = 'Registration failed';
+                    
+                    switch (api.status) {
+                        case 400:
+                            errorMessage = 'Bad request - check your input data';
+                            break;
+                        case 409:
+                            errorMessage = 'Email or phone already registered';
+                            break;
+                        case 422:
+                            errorMessage = response.message || 'Invalid data provided';
+                            break;
+                        case 500:
+                            errorMessage = 'Server error - please try again later';
+                            break;
+                        default:
+                            errorMessage = `Error ${api.status}: ${response.message || 'Registration failed'}`;
+                    }
+                    
+                    showError('emailError', errorMessage);
+                    return false;
+                }
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                showError('emailError', error.message || 'Network error. Please check your connection.');
+                return false;
+            }
+        }
+        
+        // Form submission handler
+        document.getElementById("registerForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            
+            // Get form values
+            const fname = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const password = document.getElementById("password").value;
+            const re_pwd = document.getElementById('confirmPassword').value;
+            
+            // Clear previous errors
+            ['name', 'email', 'phone', 'password', 'confirmPassword'].forEach(field => {
+                clearError(`${field}Error`);
+            });
+            
+            // Validation flags
+            let isValid = true;
+            
+            // Validate full name
+            if (fname === '') {
+                showError('nameError', 'Full name is required');
+                isValid = false;
+            } else if (fname.length < 2) {
+                showError('nameError', 'Full name must be at least 2 characters');
+                isValid = false;
+            }
+            
+            // Validate email
+            if (email === '') {
+                showError('emailError', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('emailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+            
+            // Validate phone
+            if (phone === '') {
+                showError('phoneError', 'Phone number is required');
+                isValid = false;
+            } else if (!validatePhone(phone)) {
+                showError('phoneError', 'Please enter a valid phone number');
+                isValid = false;
+            }
+            
+            // Validate password
+            if (password === '') {
+                showError('passwordError', 'Password is required');
+                isValid = false;
+            } else if (password.length < 8) {
+                showError('passwordError', 'Password must have at least 8 characters');
+                isValid = false;
+            } else if (!validatePassword(password)) {
+                showError('passwordError', 'Password must contain at least one uppercase letter, one lowercase letter, and one number');
+                isValid = false;
+            }
+            
+            // Validate password confirmation
+            if (re_pwd === '') {
+                showError('confirmPasswordError', 'Please confirm your password');
+                isValid = false;
+            } else if (password !== re_pwd) {
+                showError('confirmPasswordError', 'Passwords do not match');
+                isValid = false;
+            }
+            
+            // If validation passes, submit the form
+            if (isValid) {
+                const registerBtn = document.getElementById("reg");
+                const spinner = document.getElementById("loadingSpinner");
+                
+                // Disable button and show loading
+                registerBtn.disabled = true;
+                registerBtn.innerHTML = 'Registering... <span id="loadingSpinner">⏳</span>';
+                
+                // Call register function
+                const success = await registerData(fname, email, phone, password);
+                
+                // Re-enable button if registration failed
+                if (!success) {
+                    registerBtn.disabled = false;
+                    registerBtn.innerHTML = 'Register';
+                }
+            }
+        });
+        
+        // Real-time validation as user types
+        document.getElementById("email").addEventListener("blur", function() {
+            const email = this.value.trim();
+            if (email && !validateEmail(email)) {
+                showError('emailError', 'Please enter a valid email address');
+            } else if (email) {
+                clearError('emailError');
+            }
+        });
+        
+        document.getElementById("phone").addEventListener("blur", function() {
+            const phone = this.value.trim();
+            if (phone && !validatePhone(phone)) {
+                showError('phoneError', 'Please enter a valid phone number');
+            } else if (phone) {
+                clearError('phoneError');
+            }
+        });
+        
+        document.getElementById("password").addEventListener("blur", function() {
+            const password = this.value;
+            if (password && password.length < 8) {
+                showError('passwordError', 'Password must have at least 8 characters');
+            } else if (password && !validatePassword(password)) {
+                showError('passwordError', 'Must contain uppercase, lowercase, and number');
+            } else if (password) {
+                clearError('passwordError');
+            }
+        });
+        
+        document.getElementById("confirmPassword").addEventListener("blur", function() {
+            const password = document.getElementById("password").value;
+            const confirm = this.value;
+            if (confirm && password !== confirm) {
+                showError('confirmPasswordError', 'Passwords do not match');
+            } else if (confirm) {
+                clearError('confirmPasswordError');
+            }
+        });
+        
+        // Expected API Response Format
+        console.log('Expected API Response Format:');
+        console.log({
+            success: {
+                status: "success",
+                message: "Registration successful",
+                user: {
+                    id: 123,
+                    username: "user123",
+                    email: "user@example.com",
+                    full_name: "John Doe"
+                }
+            },
+            error: {
+                status: "error",
+                message: "Email already registered",
+                field: "email"
+            }
+        });
+    </script>
+</body>
+</html>

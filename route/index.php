@@ -31,4 +31,10 @@ elseif($url==='/deleteProfile_api'){
 elseif($url==='/friends_api'){
     require_once 'app/Account/Controller/FriendController.php';
 }
+elseif($url==='/edit_user_name_api'){
+    require_once 'app/Account/Controller/editUsNameController.php';
+}
+elseif($url==='/get_all_info_api'){
+    require_once 'app/Account/Controller/inFoController.php';
+}
 ?>

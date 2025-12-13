@@ -1,0 +1,301 @@
+:root{
+  --bg:#f3f4f6;
+  --card:#ffffff;
+  --muted:#6b7280;
+  --accent:#2563eb;
+}
+*{box-sizing:border-box}
+body{font-family:Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#111; width: 100%;}
+.chat-app{max-width:640px;margin:32px auto;padding:20px;background:var(--card);border-radius:12px;box-shadow:0 6px 20px rgba(16,24,40,.08)}
+.chat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chat-header h1{margin:0;font-size:20px}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:999px;background:linear-gradient(135deg,#6ea8fe,#2563eb);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.user-info{display:flex;flex-direction:column;line-height:1}
+.username{font-weight:600;font-size:14px}
+.status{font-size:12px;color:var(--muted)}
+.nav-back{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;margin-right:8px}
+.nav-back svg{display:block}
+.nav-back:hover{background:rgba(0,0,0,0.04);color:var(--accent)}
+.actions{display:flex;gap:8px}
+/* .call-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer} */
+.call-btn svg{display:block}
+.call-btn:hover{background:rgba(37,99,235,0.08);color:var(--accent)}
+.call-btn:active{transform:translateY(1px)}
+.call-btn.video{color:#424242}
+.call-btn.audio{color:#434444}
+.messages{height:360px;overflow:auto;padding:12px;border:1px solid #eee;border-radius:8px;background:linear-gradient(180deg, #fff, #fbfdff);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.message{padding:8px 12px;margin:8px 0;display:inline-block;max-width:78%;border-radius:10px}
+.message.user{background:#e0f2fe;color:#023047;margin-left:auto;margin-right:0;text-align:right}
+.message.bot{background:#eef2ff;color:#0b3d91;margin-right:auto;margin-left:0;text-align:left}
+.message.system{background:transparent;color:var(--muted);font-style:italic;align-self:center}
+.message.other{background:#f1f5f9;color:#0f172a;margin-right:auto;margin-left:0;text-align:left}
+.composer{display:flex;margin-top:12px;gap:8px}
+.composer input[type="text"]{flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px}
+.composer button{padding:10px 14px;border-radius:8px;border:0;background: rgb(63, 63, 63);color:#fff;cursor:pointer}
+.composer button:active{transform:translateY(1px)}
+
+@media (max-width:768px){.chat-app{width: 100%;}.messages{height: 550px}}
+
+/* Landing page styles */
+.app{display:flex;height:100vh;background:var(--bg); width: 100%;}
+.sidebar{width:320px;background:var(--card);border-right:1px solid #eee;padding:12px;display:flex;flex-direction:column;gap:12px}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between; position: fixed; z-index: 1; width: 90%;}
+.sidebar-header .brand{font-weight:700; text-align: center; margin-left: -15px;}
+
+.display-chat{margin-top: 25%; overflow-y: scroll;}
+.avatar.small{width:36px;height:36px;border-radius:999px;background:linear-gradient(135deg,#6ea8fe,#2563eb);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.search input{width:100%;padding:10px;border-radius:8px;border:1px solid #eee}
+.chat-list{overflow:auto;flex:1;padding-right:4px}
+.chat-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer}
+.chat-item:hover{background:linear-gradient(180deg,#fbfdff,#fff)}
+.chat-item .avatar{width:48px;height:48px;border-radius:10px;background:#f3f4f6;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.chat-item .meta{flex:1;min-width:0}
+.chat-item .title{font-weight:600}
+.chat-item .last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .right-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chat-item .time{font-size:12px;color:var(--muted)}
+.chat-item .badge{background:#ef4444;color:#fff;padding:4px 6px;border-radius:999px;font-size:12px}
+.preview{flex:1;display:none;align-items:center;justify-content:center}
+.preview .empty{text-align:center;color:var(--muted)}
+.room-header{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid #f0f0f0}
+.room-header .room-info h3{margin:0}
+.room-actions{margin-left:auto;display:flex;gap:8px}
+.primary{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+.secondary{background:transparent;border:1px solid #ddd;padding:8px 10px;border-radius:8px;cursor:pointer}
+
+/* Contacts modal styles */
+.contacts-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.4);z-index:60; max-width: 100%; height: auto;}
+.contacts-modal.open{display:flex}
+.contacts-panel{width:420px;max-width:94%;background:var(--card);border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(2,6,23,0.2)}
+.contacts-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.contacts-search input{width:100%;padding:10px;border-radius:8px;border:1px solid #eee;margin-bottom:10px}
+.contacts-list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.contact-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer}
+.contact-item:hover{background:#fbfdff}
+.contact-item .avatar{width:44px;height:44px;border-radius:8px;background:#f3f4f6;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.contact-item .info{flex:1}
+.contact-item .name{font-weight:600}
+.contact-item .sub{font-size:13px;color:var(--muted)}
+.contact-item.selected{background:linear-gradient(90deg,#eef6ff,#fff)}
+.contacts-actions{display:flex;justify-content:flex-end;margin-top:12px}
+
+@media (max-width: 768px){
+  .sidebar-header .left{margin-left: 20%; text-align: center;}
+  .sidebar-header h4{margin-left: 5px;}
+  .sidebar{width:100%;background:var(--card);border-right:1px solid #eee;padding:12px;display:flex;flex-direction:column;gap:12px}
+  .display-search{border-style: solid; border-width: thin; border-color: #111; height: 100px;}
+}
+
+/* theme.css - Global theme variables and styles for all pages */
+
+:root {
+    /* Light Theme Variables */
+    --primary-color: #128c7e;
+    --secondary-color: #075e54;
+    --accent-color: #25d366;
+    --background-color: #f5f5f5;
+    --card-background: #ffffff;
+    --text-color: #333333;
+    --text-secondary: #666666;
+    --border-color: #e0e0e0;
+    --input-background: #ffffff;
+    --button-primary: #128c7e;
+    --button-hover: #0e6e62;
+    --button-secondary: #6c757d;
+    --button-secondary-hover: #5a6268;
+    --toggle-bg: #e0e0e0;
+    --toggle-slider: #ffffff;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --overlay-color: rgba(0, 0, 0, 0.5);
+    --error-color: #dc3545;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    --sidebar-background: #ffffff;
+    --message-sent: #d9fdd3;
+    --message-received: #ffffff;
+    --chat-background: #e5ddd5;
+    --status-online: #25d366;
+    --status-away: #ffb347;
+    --status-offline: #cccccc;
+}
+
+.dark-theme {
+    /* Dark Theme Variables */
+    --primary-color: #25d366;
+    --secondary-color: #128c7e;
+    --accent-color: #128c7e;
+    --background-color: #121212;
+    --card-background: #1e1e1e;
+    --text-color: #ffffff;
+    --text-secondary: #aaaaaa;
+    --border-color: #333333;
+    --input-background: #2d2d2d;
+    --button-primary: #25d366;
+    --button-hover: #1da851;
+    --button-secondary: #6c757d;
+    --button-secondary-hover: #5a6268;
+    --toggle-bg: #333333;
+    --toggle-slider: #25d366;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --overlay-color: rgba(0, 0, 0, 0.7);
+    --error-color: #e57373;
+    --success-color: #81c784;
+    --warning-color: #ffb74d;
+    --info-color: #4fc3f7;
+    --sidebar-background: #1a1a1a;
+    --message-sent: #075e54;
+    --message-received: #2d2d2d;
+    --chat-background: #0d1418;
+    --status-online: #25d366;
+    --status-away: #ffb347;
+    --status-offline: #666666;
+}
+
+/* Apply theme to all elements */
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+/* Common Components Styling */
+.card {
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+}
+
+.form-control {
+    background-color: var(--input-background);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+.btn-primary {
+    background-color: var(--button-primary);
+    color: white;
+}
+
+.btn-secondary {
+    background-color: var(--button-secondary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--button-hover);
+}
+
+.btn-secondary:hover {
+    background-color: var(--button-secondary-hover);
+}
+
+/* Navigation Styles */
+.bottom-nav {
+    background-color: var(--card-background);
+    border-top: 1px solid var(--border-color);
+}
+
+.nav-item {
+    color: var(--text-secondary);
+}
+
+.nav-item.active {
+    color: var(--primary-color);
+}
+
+/* Chat Specific */
+.chat-header {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.messages {
+    background-color: var(--chat-background);
+}
+
+.message.sent .message-bubble {
+    background-color: var(--message-sent);
+}
+
+.message.received .message-bubble {
+    background-color: var(--message-received);
+}
+
+/* Contacts Specific */
+.contact-item {
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+}
+
+.contact-item:hover {
+    background-color: var(--input-background);
+}
+
+/* Dashboard Specific */
+.sidebar {
+    background-color: var(--sidebar-background);
+}
+
+/* Settings Specific */
+.setting-item {
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Toggle Switch */
+.toggle-switch {
+    background-color: var(--toggle-bg);
+}
+
+.toggle-switch:before {
+    background-color: var(--toggle-slider);
+}
+
+input:checked + .toggle-switch {
+    background-color: var(--primary-color);
+}
+
+/* Modal/Popup */
+.modal, .contacts-modal {
+    background-color: var(--overlay-color);
+}
+
+.modal-content, .contacts-panel {
+    background-color: var(--card-background);
+    color: var(--text-color);
+}
+
+/* Status Indicators */
+.status.online {
+    color: var(--status-online);
+}
+
+.status.away {
+    color: var(--status-away);
+}
+
+.status.offline {
+    color: var(--status-offline);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background-color);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--text-secondary);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}

@@ -38,7 +38,8 @@
     <script>
         async function sendData(EmailToCome, PasswordToCome){
             //  console.log(EmailToCome, PasswordToCome);
-              const api = await fetch('http://localhost:300/loginapi', {
+            try{
+                const api = await fetch('/index.php', {
                 method:"POST",
                 header:{"content-type":"application/json"},
                 body:JSON.stringify({
@@ -54,12 +55,20 @@
                     localStorage.setItem("all-talking-name", response.name);
                     localStorage.setItem("all-talking-email", response.email);
                     localStorage.setItem("all-talking-phone", response.phone);
+                    localStorage.setItem("all-talking-user_name", response.user_name);
+                    localStorage.setItem("all-talking-id", response.id);
+                    localStorage.setItem("all-talking", response)
                 }
                 else{
                       alert('Invalid email/username or password');
                 }
             }  
         }
+       catch(error){
+                console.log(error.message);
+       }
+    }
+
         document.getElementById("login").addEventListener("click", ()=>{
              event.preventDefault();
             const email = document.getElementById("email").value;

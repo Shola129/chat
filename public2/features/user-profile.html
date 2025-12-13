@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - All Talking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../js/script.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #888;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .profile-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .profile-header {
+            background: #435479;
+            padding: 40px 30px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: white;
+            color: #435479;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .profile-name {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .profile-username {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .profile-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #25d366;
+        }
+        
+        .profile-body {
+            padding: 30px;
+        }
+        
+        .section-title {
+            color: #435479;
+            font-size: 18px;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: #f0f8ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #435479;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .detail-content {
+            flex: 1;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        
+        .detail-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .action-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-chat {
+            background: #435479;
+            color: white;
+        }
+        
+        .btn-chat:hover {
+            background: #0e6e62;
+            transform: translateY(-2px);
+        }
+        
+        .btn-call {
+            background: #f0f8ff;
+            color: #435479;
+        }
+        
+        .btn-call:hover {
+            background: #e0f0ff;
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading i {
+            margin-right: 10px;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+        }
+        
+        .api-note {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #435479;
+        }
+        
+        .api-note h4 {
+            color: #435479;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .api-note code {
+            background: #e9ffe6;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .profile-container {
+                max-width: 100%;
+            }
+            
+            .profile-header {
+                padding: 30px 20px 20px;
+            }
+            
+            .profile-body {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .fa-spin {
+            animation: fa-spin 1s infinite linear;
+        }
+        
+        @keyframes fa-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .mes-but{width: 50px;}
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <!-- Header with back button and avatar -->
+        <div class="profile-header">
+            <button class="back-btn" id="backBtn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <div class="profile-avatar" id="userAvatar">?</div>
+            <div class="profile-name" id="userFullname"></div>
+            <div class="profile-username" id="userUsername"></div>
+            <div class="profile-status" id="userStatus">
+                <span class="status-dot"></span>
+                <span>Loading...</span>
+            </div>
+        </div>
+        
+        <!-- Body with user details -->
+        <div class="profile-body" id="profileBody">
+            <!-- Loading state -->
+            <div class="loading" id="loadingState">
+                <i class="fas fa-spinner fa-spin"></i> Loading user profile...
+            </div>
+            
+            <!-- Profile details will be inserted here -->
+        </div>
+        
+        <!-- Action buttons -->
+        <div class="action-buttons">
+            <button class="action-btn btn-chat" id="startChatBtn" class="mes-but">
+                <i class="fas fa-comment"></i> Message
+            </button>
+            <button class="action-btn btn-call" id="startCallBtn">
+                <i class="fas fa-phone"></i> Call
+            </button>
+        </div>
+        
+        <!-- API Information -->
+    
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = '/route/index.php';
+        const GET_USER_DETAILS_ENDPOINT = API_BASE_URL + '?action=get_user_details';
+        
+        // DOM Elements
+        const userAvatarEl = document.getElementById('userAvatar');
+        const userFullnameEl = document.getElementById('userFullname');
+        const userUsernameEl = document.getElementById('userUsername');
+        const userStatusEl = document.getElementById('userStatus');
+        const profileBodyEl = document.getElementById('profileBody');
+        const loadingStateEl = document.getElementById('loadingState');
+        const backBtnEl = document.getElementById('backBtn');
+        const startChatBtnEl = document.getElementById('startChatBtn');
+        const startCallBtnEl = document.getElementById('startCallBtn');
+        
+        // Get username from URL or localStorage
+        function getTargetUsername() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const username = urlParams.get('username') || 
+                           localStorage.getItem("viewing_user_username") || 
+                           localStorage.getItem("chat_receiver_username") || 
+                           "unknown_user";
+            
+            return username;
+        }
+        
+        // Get current user
+        function getCurrentUser() {
+            return {
+                username: localStorage.getItem("current_user_username") || 
+                         localStorage.getItem("all-talking-username") || 
+                         "current_user",
+                fullname: localStorage.getItem("all-talking-name") || "Current User"
+            };
+        }
+        
+        // Format phone number
+        function formatPhoneNumber(phone) {
+            if (!phone) return 'Not provided';
+            
+            // Remove all non-numeric characters
+            const cleaned = phone.replace(/\D/g, '');
+            
+            // Format based on length
+            if (cleaned.length === 10) {
+                return `(${cleaned.slice(0,3)}) ${cleaned.slice(3,6)}-${cleaned.slice(6)}`;
+            } else if (cleaned.length === 11 && cleaned.startsWith('1')) {
+                return `+1 (${cleaned.slice(1,4)}) ${cleaned.slice(4,7)}-${cleaned.slice(7)}`;
+            } else if (cleaned.length > 0) {
+                // International format
+                return `+${cleaned}`;
+            }
+            
+            return phone;
+        }
+        
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown';
+            
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+        
+        // Fetch user details from API
+        async function fetchUserDetails(username) {
+            try {
+                console.log('Fetching details for user:', username);
+                
+                // Show loading
+                loadingStateEl.style.display = 'block';
+                profileBodyEl.innerHTML = '<div class="loading" id="loadingState"><i class="fas fa-spinner fa-spin"></i> Loading user profile...</div>';
+                
+                // API call to get user details
+                const response = await fetch(GET_USER_DETAILS_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        action: 'get_user_details'
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('User details response:', result);
+                
+                // Hide loading
+                loadingStateEl.style.display = 'none';
+                
+                // Check if we have user data
+                if (result.success && result.user) {
+                    displayUserDetails(result.user);
+                    return result.user;
+                } else {
+                    throw new Error(result.error || 'User not found');
+                }
+                
+            } catch (error) {
+                console.error('Error fetching user details:', error);
+                showError(error.message);
+                return null;
+            }
+        }
+        
+        // Display user details
+        function displayUserDetails(user) {
+            // Update header
+            userAvatarEl.textContent = user.profile || 
+                (user.fullname || user.username)
+                .split(' ')
+                .map(s => s[0])
+                .filter(Boolean)
+                .slice(0,2)
+                .join('')
+                .toUpperCase();
+            
+            userFullnameEl.textContent = user.fullname || user.username;
+            userUsernameEl.textContent = `@${user.username}`;
+            
+            // Update status
+            const statusDot = userStatusEl.querySelector('.status-dot');
+            const statusText = userStatusEl.querySelector('span:last-child');
+            
+            if (user.status === 'online') {
+                statusDot.style.background = '#25d366';
+                statusText.textContent = 'Online';
+            } else if (user.status === 'away') {
+                statusDot.style.background = '#ffb347';
+                statusText.textContent = 'Away';
+            } else if (user.status === 'offline') {
+                statusDot.style.background = '#ccc';
+                statusText.textContent = `Last seen ${formatDate(user.last_seen)}`;
+            } else {
+                statusDot.style.background = '#ccc';
+                statusText.textContent = 'Offline';
+            }
+            
+            // Create profile details HTML
+            const detailsHTML = `
+                <div class="section-title">
+                    <i class="fas fa-id-card"></i>
+                    <span>Personal Information</span>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Full Name</div>
+                        <div class="detail-value">${user.fullname || 'Not provided'}</div>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-at"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Username</div>
+                        <div class="detail-value">@${user.username}</div>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Email Address</div>
+                        <div class="detail-value">
+                            ${user.email || 'Not provided'}
+                            ${user.email_verified ? '<span style="color: #25d366; font-size: 12px; margin-left: 8px;">✓ Verified</span>' : ''}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Phone Number</div>
+                        <div class="detail-value">${formatPhoneNumber(user.phone)}</div>
+                    </div>
+                </div>
+                
+                <div class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Additional Information</span>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Location</div>
+                        <div class="detail-value">${user.location || 'Not specified'}</div>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Member Since</div>
+                        <div class="detail-value">${formatDate(user.joined_date)}</div>
+                    </div>
+                </div>
+                
+                ${user.bio ? `
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+                    <div class="detail-content">
+                        <div class="detail-label">Bio</div>
+                        <div class="detail-value" style="font-style: italic;">"${user.bio}"</div>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+            
+            // Insert details into profile body
+            profileBodyEl.innerHTML = detailsHTML;
+        }
+        
+        // Show error message
+        function showError(message) {
+            loadingStateEl.style.display = 'none';
+            profileBodyEl.innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Error Loading Profile</h3>
+                    <p>${message}</p>
+                    <button onclick="retryLoading()" style="margin-top: 15px; padding: 10px 20px; background: #435479; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-redo"></i> Retry
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Retry loading
+        function retryLoading() {
+            const username = getTargetUsername();
+            fetchUserDetails(username);
+        }
+        
+        // Start chat with user
+        function startChat() {
+            const targetUser = getTargetUsername();
+            const fullname = userFullnameEl.textContent;
+            const profile = userAvatarEl.textContent;
+            
+            // Store receiver data
+            localStorage.setItem("chat_receiver_username", targetUser);
+            localStorage.setItem("chat_receiver_fullname", fullname);
+            localStorage.setItem("chat_receiver_profile", profile);
+            
+            // Navigate to chat
+            window.location.href = `chat.html?receiver=${encodeURIComponent(targetUser)}`;
+        }
+        
+        // Start call with user
+        function startCall() {
+            const targetUser = getTargetUsername();
+            alert(`Initiating call with @${targetUser}\nThis would open your device's calling app or WebRTC interface.`);
+        }
+        
+        // Initialize page
+        async function initializeProfilePage() {
+            const targetUsername = getTargetUsername();
+            const currentUser = getCurrentUser();
+            
+            // Set page title
+            document.title = `@${targetUsername} - Profile`;
+            
+            // Fetch user details
+            await fetchUserDetails(targetUsername);
+            
+            // Update chat button text if chatting with current user
+            if (targetUsername === currentUser.username) {
+                startChatBtnEl.innerHTML = '<i class="fas fa-user"></i> View My Profile';
+                startChatBtnEl.disabled = true;
+            }
+        }
+        
+        // Event Listeners
+        backBtnEl.addEventListener('click', () => {
+            // Try to go back to previous page, or to chat if no history
+            if (document.referrer && document.referrer.includes('chat.html')) {
+                window.history.back();
+            } else {
+                window.location.href = 'chat.html';
+            }
+        });
+        
+        startChatBtnEl.addEventListener('click', startChat);
+        startCallBtnEl.addEventListener('click', startCall);
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeProfilePage);
+        
+        // Expected API Response Format (for reference)
+        const EXPECTED_API_RESPONSE = {
+            success: true,
+            user: {
+                username: "john_doe",
+                fullname: "John Doe",
+                email: "john.doe@example.com",
+                phone: "+1234567890",
+                profile: "JD",
+                location: "New York, USA",
+                joined_date: "2023-01-15T10:30:00Z",
+                status: "online",
+                bio: "Software developer and tech enthusiast",
+                email_verified: true,
+                last_seen: "2023-11-15T14:30:00Z"
+            }
+        };
+        
+        // Export for debugging
+        window.debugProfile = {
+            getUserDetails: () => {
+                const username = getTargetUsername();
+                fetchUserDetails(username);
+            },
+            getCurrentUsername: getCurrentUser
+        };
+    </script>
+</body>
+</html>

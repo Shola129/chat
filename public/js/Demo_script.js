@@ -20,18 +20,18 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeApp();
     
  //   Check if user is logged in
-    // if (localStorage.getItem('currentUser')) {
-    //     currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    //     console.log('Current user:', currentUser);
-    // } else {
-    //     console.log('No user logged in');
+    if (localStorage.getItem('currentUser')) {
+        currentUser = JSON.parse(localStorage.getItem('currentUser'));
+         console.log('Current user:', currentUser);
+     } else {
+         console.log('No user logged in');
     //    // Redirect to login if not on landing, login, or register pages
-    //     const path = window.location.pathname;
-    //     if (!path.includes('index.html') && !path.includes('login.html') && !path.includes('register.html') && !path.endsWith('/')) {
-    //       //  window.location.href = '../index.html';
-    //         return;
-    //     }
-    // }
+         const path = window.location.pathname;
+         if (!path.includes('index.html') && !path.includes('login.html') && !path.includes('register.html') && !path.endsWith('/')) {
+         window.location.href = '../index.html';
+            return;
+         }
+ }
     
    // Initialize page-specific 
     const path = window.location.pathname;

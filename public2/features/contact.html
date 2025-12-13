@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Contacts - All Talking</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/index.css">
+    <script src="../js/jquery.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../js/script.js"></script>
+    <style>
+        /* Complete styles for contacts page */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .contacts-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .contacts-panel {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .contacts-header {
+            background:#435479;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px;
+        }
+        
+        .contacts-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .btn {
+            padding: 5px 12px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-primary {
+            background: #435479;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background:#435479;
+        }
+        
+        .btn-success {
+            background:#435479;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background:#435479;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .contacts-search {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .contacts-search input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .contacts-search input:focus {
+            border-color: #128c7e;
+        }
+        
+        .contacts-search button {
+            white-space: nowrap;
+        }
+        
+        .display-search {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: -10px;
+        }
+        
+        .display-search h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .search-results {
+            margin-top: 15px;
+        }
+        
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+            transition: all 0.3s;
+        }
+        
+        .search-result-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .search-result-item .avatar {
+            width: 40px;
+            height: 40px;
+            background: #128c7e;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 14px;
+        }
+        
+        .search-result-item .info {
+            flex: 1;
+        }
+        
+        .search-result-item .name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .search-result-item .username {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .search-result-item .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .contacts-section {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 40px;
+        }
+        
+        .contacts-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .contacts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .contact-item:hover {
+            background: #f5f5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .contact-item.selected {
+            background: #e8f5e8;
+            border-color: #128c7e;
+        }
+        
+        .contact-item .avatar {
+            width: 50px;
+            height: 50px;
+            background: #128c7e;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .contact-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .contact-item .name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .contact-item .sub {
+            font-size: 14px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .contact-item .status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 15px;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .contact-item .status.online {
+            color: #25d366;
+        }
+        
+        .contact-item .status.away {
+            color: #ffb347;
+        }
+        
+        .contact-item .status.offline {
+            color: #ccc;
+        }
+        
+        .contact-item .status i {
+            font-size: 10px;
+        }
+        
+        .contact-item .actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f0f0;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-icon:hover {
+            background: #128c7e;
+            color: white;
+        }
+        
+        .btn-icon:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .contacts-actions {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .contacts-actions button {
+            padding: 12px 24px;
+            font-size: 14px;
+        }
+        
+        .contacts-footer {
+            padding: 15px 20px;
+            background: #f1f1f1;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .contacts-footer .note {
+            font-size: 12px;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .contacts-footer code {
+            background: #e9ffe6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: monospace;
+        }
+        
+        .empty, .loading {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+            font-style: italic;
+        }
+        
+        .loading i {
+            margin-right: 8px;
+        }
+        
+        .error {
+            color: #dc3545;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-count {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .fa-spin {
+            animation: fa-spin 1s infinite linear;
+        }
+        
+        @keyframes fa-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .contacts-panel {
+                width: 95%;
+                max-height: 95vh;
+            }
+            
+            .contact-item {
+                flex-wrap: wrap;
+                padding: 12px;
+            }
+            
+            .contact-item .avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .contact-item .status {
+                order: 3;
+                width: 100%;
+                margin-top: 10px;
+                margin-left: 55px;
+                margin-right: 0;
+            }
+            
+            .contact-item .actions {
+                margin-left: auto;
+            }
+            
+            .contacts-actions {
+                flex-direction: column;
+            }
+            
+            .contacts-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Main Contacts Modal/Page -->
+        <div id="contactsModal" class="contacts-modal" role="dialog" aria-modal="true" aria-hidden="false">
+            <div class="contacts-panel">
+                <div class="contacts-header">
+                    <h2><i class="fas fa-user-plus"></i> Add New Contact</h2>
+                    <button class="btn btn-secondary" id="closeModalBtn">✕ Close</button>
+                </div>
+                
+                <div class="contacts-search">
+                    <input id="contactsSearch" placeholder="Find new contacts by username" />
+                    <button id="searchBtn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+                
+                <div id="display-search" class="display-search">
+                    <h3><i class="fas fa-search"></i> Search Results</h3>
+                    <div id="searchResults" class="search-results">
+                        <!-- Search results will appear here -->
+                    </div>
+                </div>
+                <br><br>
+                <div class="contacts-section">
+                    <h3><i class="fas fa-users"></i> Contacts (<span id="totalFriends">0</span> friends)</h3>
+                    <div id="contactsList" class="contacts-list">
+                        <!-- Contact items will appear here -->
+                    </div>
+                </div>
+                
+                <div class="contacts-actions">
+                    <button id="startChatBtn" class="btn btn-primary">
+                        <i class="fas fa-comment"></i> Start Chat with Selected
+                    </button>
+                    <!-- <button id="addFriendBtn" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Add as Friend
+                    </button> -->
+                </div>
+                
+                <!-- <div class="contacts-footer">
+                    <p>Click on any contact to start chatting immediately</p>
+                    <p class="note">Search calls: <code>GET /route/index.php?action=search_users</code></p>
+                    <p class="note">Add friend calls: <code>POST /route/index.php?action=add_friend</code></p>
+                </div> -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = '/route/index.php';
+        const GET_FRIENDS_ENDPOINT = API_BASE_URL + '?action=get_friends';
+        const SEARCH_USERS_ENDPOINT = API_BASE_URL + '?action=search_users';
+        const ADD_FRIEND_ENDPOINT = API_BASE_URL + '?action=add_friend';
+        
+        // Global variables
+        let selectedContact = null;
+        let searchTimeout = null;
+        
+        // Get current user from localStorage
+        function getCurrentUser() {
+            return {
+                username: localStorage.getItem("all-talking-username") || "current_user",
+                fullname: localStorage.getItem("all-talking-name") || "Current User",
+                profile: localStorage.getItem("all-talking-profile") || "CU"
+            };
+        }
+        
+        // Initialize contacts list with API data
+        async function initializeContacts() {
+            const list = document.getElementById('contactsList');
+            const currentUser = getCurrentUser();
+            
+            list.innerHTML = '<p class="loading"><i class="fas fa-spinner fa-spin"></i> Loading contacts...</p>';
+            
+            try {
+                console.log('Fetching friends for user:', currentUser.username);
+                
+                // Fetch friends list from API
+                const response = await fetch(GET_FRIENDS_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: currentUser.username,
+                        action: 'get_friends'
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('API Response for friends:', result);
+                
+                // Clear loading message
+                list.innerHTML = '';
+                
+                // Update total friends count
+                if (result.total_friends !== undefined) {
+                    document.getElementById('totalFriends').textContent = result.total_friends;
+                }
+                
+                // Check if we have friends data
+                if (result.success && result.friends && result.friends.length > 0) {
+                    // Loop through each friend and display them
+                    result.friends.forEach(friend => {
+                        createContactItem(friend, list);
+                    });
+                } else {
+                    // No friends yet
+                    list.innerHTML = '<p class="empty">No contacts yet. Search for users to add as friends!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+                list.innerHTML = '<p class="error">Error loading contacts. Please try again later.</p>';
+            }
+        }
+        
+        // Create a contact item element
+        function createContactItem(user, container) {
+            const el = document.createElement('div');
+            el.className = 'contact-item';
+            el.dataset.username = user.username;
+            
+            // Determine status icon and class
+            let statusIcon = '<i class="fas fa-circle offline"></i>';
+            let statusClass = 'offline';
+            let statusText = 'offline';
+            
+            if (user.status === 'online') {
+                statusIcon = '<i class="fas fa-circle online"></i>';
+                statusClass = 'online';
+                statusText = 'online';
+            } else if (user.status === 'away') {
+                statusIcon = '<i class="fas fa-circle away"></i>';
+                statusClass = 'away';
+                statusText = 'away';
+            }
+            
+            // Create avatar from full name initials
+            const initials = (user.fullname || user.name || user.username)
+                .split(' ')
+                .map(s => s[0])
+                .filter(Boolean)
+                .slice(0,2)
+                .join('')
+                .toUpperCase();
+            
+            // Check if already friend
+            const isFriend = user.is_friend !== false;
+            const addBtnIcon = isFriend ? 'fa-check' : 'fa-user-plus';
+            const addBtnTitle = isFriend ? 'Already Friends' : 'Add Friend';
+            const addBtnDisabled = isFriend;
+            
+            el.innerHTML = `
+                <div class="avatar">${initials}</div>
+                <div class="info">
+                    <div class="name">${user.fullname || user.name || user.username}</div>
+                    <div class="sub">@${user.username}</div>
+                </div>
+                <div class="status ${statusClass}">
+                    ${statusIcon}
+                    <span>${statusText}</span>
+                </div>
+                <div class="actions">
+                    <button class="btn-icon chat-btn" title="Start Chat">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="btn-icon add-btn" title="${addBtnTitle}" ${addBtnDisabled ? 'disabled' : ''}>
+                        <i class="fas ${addBtnIcon}"></i>
+                    </button>
+                </div>
+            `;
+            
+            // Add click handlers
+            el.querySelector('.chat-btn').addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                startChatWithContact(user.username, user.fullname || user.name || user.username);
+            });
+            
+            if (!isFriend) {
+                el.querySelector('.add-btn').addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    addFriend(user.username, user.fullname || user.name || user.username);
+                });
+            }
+            
+            // Clicking the entire contact item selects it
+            el.addEventListener('click', (ev) => {
+                if (!ev.target.closest('.actions')) {
+                    selectContact(el, user.username, user.fullname || user.name || user.username);
+                }
+            });
+            
+            container.appendChild(el);
+        }
+        
+        // Search users with debouncing
+        function searchContacts() {
+            const query = document.getElementById('contactsSearch').value.trim();
+            const resultsDiv = document.getElementById('searchResults');
+            const currentUser = getCurrentUser();
+            
+            if (!query) {
+                resultsDiv.innerHTML = '<p class="empty">Enter a username or name to search</p>';
+                return;
+            }
+            
+            // Clear previous timeout
+            clearTimeout(searchTimeout);
+            
+            // Show loading
+            resultsDiv.innerHTML = '<p class="loading"><i class="fas fa-spinner fa-spin"></i> Searching...</p>';
+            
+            // Set new timeout for debouncing (500ms delay)
+            searchTimeout = setTimeout(async () => {
+                try {
+                    console.log('Searching for:', query);
+                    
+                    // API call to search users
+                    const response = await fetch(SEARCH_USERS_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            search_query: query,
+                            current_user: currentUser.username,
+                            action: 'search_users'
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    console.log('Search results:', result);
+                    displaySearchResults(result, query);
+                    
+                } catch (error) {
+                    console.error('Error searching users:', error);
+                    resultsDiv.innerHTML = '<p class="error">Error searching users. Please try again.</p>';
+                }
+            }, 500);
+        }
+        
+        // Display search results
+        function displaySearchResults(result, query) {
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (!result.success || !result.users || result.users.length === 0) {
+                resultsDiv.innerHTML = `
+                    <p class="empty">
+                        No users found for "${query}"
+                        <br>
+                        <small>Try a different username or name</small>
+                    </p>
+                `;
+                return;
+            }
+            
+            let html = `<p class="result-count">Found ${result.users.length} user(s):</p>`;
+            
+            result.users.forEach(user => {
+                // Create initials for avatar
+                const initials = (user.fullname || user.username)
+                    .split(' ')
+                    .map(s => s[0])
+                    .filter(Boolean)
+                    .slice(0,2)
+                    .join('')
+                    .toUpperCase();
+                
+                // Check if already friend
+                const isFriend = user.is_friend === true;
+                const addBtnText = isFriend ? 'Already Friends' : 'Add Friend';
+                const addBtnClass = isFriend ? 'btn-secondary' : 'btn-primary';
+                const addBtnDisabled = isFriend;
+                
+                html += `
+                    <div class="search-result-item">
+                        <div class="avatar">${initials}</div>
+                        <div class="info">
+                            <div class="name">${user.fullname || user.username}</div>
+                            <div class="username">@${user.username}</div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-sm ${addBtnClass}" 
+                                    onclick="addFriendFromSearch('${user.username}', '${user.fullname || user.username}')"
+                                    ${addBtnDisabled ? 'disabled' : ''}>
+                                <i class="fas fa-user-plus"></i> ${addBtnText}
+                            </button>
+                            <button class="btn btn-sm" onclick="startChatWithContact('${user.username}', '${user.fullname || user.username}')">
+                                <i class="fas fa-comment"></i> Chat
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        // Select a contact
+        function selectContact(element, username, fullname) {
+            // Remove selected class from all contacts
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked contact
+            element.classList.add('selected');
+            
+            // Update the start chat button text
+            document.getElementById('startChatBtn').innerHTML = 
+                `<i class="fas fa-comment"></i> Chat with ${fullname}`;
+            
+            // Store selected contact
+            selectedContact = { username, fullname };
+        }
+        
+        // Start chat with selected contact
+        function startChatWithContact(username, fullname) {
+            // Store receiver in localStorage for chat page
+            localStorage.setItem("current_chat_receiver", username);
+            
+            // Navigate to chat page
+            window.location.href = `chat.html?receiver=${encodeURIComponent(username)}`;
+        }
+        
+        // Add friend from search results
+        function addFriendFromSearch(username, fullname) {
+            addFriend(username, fullname);
+        }
+        
+        // Add friend with API call
+        async function addFriend(username, fullname) {
+            const currentUser = getCurrentUser();
+            
+            try {
+                // Show sending state
+                const contactItems = document.querySelectorAll(`.contact-item[data-username="${username}"]`);
+                const searchItems = document.querySelectorAll('.search-result-item');
+                
+                // Update contact item button if exists
+                contactItems.forEach(item => {
+                    const addBtn = item.querySelector('.add-btn');
+                    if (addBtn) {
+                        addBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                        addBtn.disabled = true;
+                    }
+                });
+                
+                // Update search result button if exists
+                searchItems.forEach(item => {
+                    const nameDiv = item.querySelector('.name');
+                    if (nameDiv && nameDiv.textContent.includes(fullname)) {
+                        const addBtn = item.querySelector('.btn-sm');
+                        if (addBtn) {
+                            addBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                            addBtn.disabled = true;
+                        }
+                    }
+                });
+                
+                console.log('Sending friend request to:', username);
+                
+                // API call to add friend
+                const response = await fetch(ADD_FRIEND_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sender_username: currentUser.username,
+                        receiver_username: username,
+                        action: 'add_friend'
+                    })
+                });
+                
+                const result = await response.json();
+                console.log('Add friend response:', result);
+                
+                if (result.success) {
+                    alert(`Friend request sent to ${fullname}!`);
+                    
+                    // Update button to show sent state
+                    contactItems.forEach(item => {
+                        const addBtn = item.querySelector('.add-btn');
+                        if (addBtn) {
+                            addBtn.innerHTML = '<i class="fas fa-clock"></i>';
+                            addBtn.title = 'Request Sent';
+                            addBtn.disabled = true;
+                        }
+                    });
+                    
+                    // Update search result button
+                    searchItems.forEach(item => {
+                        const nameDiv = item.querySelector('.name');
+                        if (nameDiv && nameDiv.textContent.includes(fullname)) {
+                            const addBtn = item.querySelector('.btn-sm');
+                            if (addBtn) {
+                                addBtn.innerHTML = '<i class="fas fa-clock"></i> Request Sent';
+                                addBtn.disabled = true;
+                                addBtn.className = 'btn btn-sm btn-secondary';
+                            }
+                        }
+                    });
+                    
+                    // Refresh contacts list after a delay
+                    setTimeout(() => {
+                        initializeContacts();
+                    }, 2000);
+                    
+                } else {
+                    alert(`Failed to send friend request: ${result.error || 'Unknown error'}`);
+                    
+                    // Reset buttons
+                    contactItems.forEach(item => {
+                        const addBtn = item.querySelector('.add-btn');
+                        if (addBtn) {
+                            addBtn.innerHTML = '<i class="fas fa-user-plus"></i>';
+                            addBtn.disabled = false;
+                        }
+                    });
+                    
+                    searchItems.forEach(item => {
+                        const nameDiv = item.querySelector('.name');
+                        if (nameDiv && nameDiv.textContent.includes(fullname)) {
+                            const addBtn = item.querySelector('.btn-sm');
+                            if (addBtn) {
+                                addBtn.innerHTML = '<i class="fas fa-user-plus"></i> Add Friend';
+                                addBtn.disabled = false;
+                                addBtn.className = 'btn btn-sm btn-primary';
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error adding friend:', error);
+                alert('Error sending friend request. Please check your connection and try again.');
+                
+                // Reset buttons on error
+                const addBtns = document.querySelectorAll('.add-btn, .btn-sm');
+                addBtns.forEach(btn => {
+                    if (btn.innerHTML.includes('fa-spinner')) {
+                        btn.innerHTML = '<i class="fas fa-user-plus"></i> Add Friend';
+                        btn.disabled = false;
+                    }
+                });
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load contacts from API
+            initializeContacts();
+            
+            // Set up event listeners
+            document.getElementById('searchBtn').addEventListener('click', searchContacts);
+            
+            // Real-time search on keyup with debouncing
+            document.getElementById('contactsSearch').addEventListener('keyup', searchContacts);
+            
+            // Also search on Enter key press
+            document.getElementById('contactsSearch').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    searchContacts();
+                }
+            });
+            
+            // Close button - go back to dashboard
+            document.getElementById('closeModalBtn').addEventListener('click', function() {
+                window.location.href = 'dashboard.html';
+            });
+            
+            // Start chat button
+            document.getElementById('startChatBtn').addEventListener('click', function() {
+                if (selectedContact) {
+                    startChatWithContact(selectedContact.username, selectedContact.fullname);
+                } else {
+                    alert('Please select a contact first');
+                }
+            });
+            
+            // Add friend button
+            document.getElementById('addFriendBtn').addEventListener('click', function() {
+                if (selectedContact) {
+                    addFriend(selectedContact.username, selectedContact.fullname);
+                } else {
+                    alert('Please select a contact first');
+                }
+            });
+            
+            // Initialize search results
+            document.getElementById('searchResults').innerHTML = 
+                '<p class="empty">Enter a username above to search for new contacts</p>';
+        });
+        
+        // Expose functions to global scope for inline onclick handlers
+        window.startChatWithContact = startChatWithContact;
+        window.addFriendFromSearch = addFriendFromSearch;
+        window.addFriend = addFriend;
+        // In your contacts-modal.html, update the startChatWithContact function:
+
+// Start chat with selected contact
+function startChatWithContact(username, fullname, profileInitials = null) {
+    // Create initials if not provided
+    if (!profileInitials) {
+        profileInitials = fullname.split(' ')
+            .map(s => s[0])
+            .filter(Boolean)
+            .slice(0,2)
+            .join('')
+            .toUpperCase();
+    }
+    
+    // Store receiver data in localStorage for chat page
+    localStorage.setItem("chat_receiver_username", username);
+    localStorage.setItem("chat_receiver_fullname", fullname);
+    localStorage.setItem("chat_receiver_profile", profileInitials);
+    
+    // Navigate to chat page with all parameters
+    window.location.href = `chat.html?receiver=${encodeURIComponent(username)}&fullname=${encodeURIComponent(fullname)}&profile=${encodeURIComponent(profileInitials)}`;
+}
+
+// Also update the selectContact function to store all contact data:
+function selectContact(element, username, fullname) {
+    // Remove selected class from all contacts
+    document.querySelectorAll('.contact-item').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked contact
+    element.classList.add('selected');
+    
+    // Update the start chat button text
+    document.getElementById('startChatBtn').innerHTML = 
+        `<i class="fas fa-comment"></i> Chat with ${fullname}`;
+    
+    // Store selected contact with all data
+    const avatar = element.querySelector('.avatar').textContent;
+    window.selectedContact = { 
+        username, 
+        fullname, 
+        profile: avatar 
+    };
+}
+
+// Update the contact click handler to include profile data:
+el.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.actions')) {
+        const avatar = el.querySelector('.avatar').textContent;
+        selectContact(el, c.username, c.fullname || c.name, avatar);
+    }
+});
+
+// Update the chat button click handlers:
+el.querySelector('.chat-btn').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const avatar = el.querySelector('.avatar').textContent;
+    startChatWithContact(c.username, c.fullname || c.name, avatar);
+});
+    </script>
+</body>
+</html>

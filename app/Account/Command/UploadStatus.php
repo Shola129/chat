@@ -6,7 +6,7 @@ use PDO;
 use PDOException;
 use Chat\app\DTO\UploadStatusDTO;
 use Chat\app\Middleware\UploadStatusMid;
-
+use Chat\schema\DbConn;
 /**
  *  @OA\Post(
  *      path="/uploadStatus_api",
@@ -39,9 +39,10 @@ class UploadStatus{
     private UploadStatusDTO $dto;
     private UploadStatusMid $mid;
 
-    public function __construct(UploadStatusDTO $d, UploadStatusMid $m){
+    public function __construct(UploadStatusDTO $d, UploadStatusMid $m, PDO $db){
         $this->dto=$d;
         $this->mid=$m;
+        $this->conn=$db;
     }
 
     public function uploadStatus(){
@@ -50,6 +51,11 @@ class UploadStatus{
         $des = $this->mid->cleanData($this->dto->description);
 
     try{
+        // if(!is_array($file)){
+        //         echo json_encode(array("status"=>"failed", "response"=>"invalid file upload data"), JSON_PRETTY_PRINT);
+        //         http_response_code(400);
+        //         exit();
+        // }
         $sizeAllowed = 50*1024*1024;
         $fileName = $file['name'];
         $fileSize = $file['size'];
@@ -76,18 +82,15 @@ class UploadStatus{
                 exit();
             }
             else{
-                include($_SERVER["DOCUMENT_ROOT"].'/Schema/index.php');
-                    $insert = $connector;
-                    $insert->prepare("INSERT INTO _Status(user_name, file, description)VALUE(:user_name, :file, :description)");
-                    $pdo = PDO::PARAM_STR;
-                    $insert->bindParam(":user_name", $user_name, $pdo);
-                    $insert->bindParam(":file", $fileName, $pdo);
-                    $insert->bindParam(":description", $des, $pdo);
+                    $insert=$this->conn->prepare("INSERT INTO _status(user_name, file, description)VALUE(:user_name, :file, :description)");
+                    $insert->bindParam(":user_name", $user_name, PDO::PARAM_STR);
+                    $insert->bindParam(":file", $fileName, PDO::PARAM_STR);
+                    $insert->bindParam(":description", $des, PDO::PARAM_STR);
                     $insert->execute();
                     if($insert){
                        $sel=$insert;
-                       $sel->prepare("SELECT * FROM Status WHERE user_name=:user_name");
-                       $sel->bindParam(":user_name", $user_name, $pdo);
+                       $sel->prepare("SELECT * FROM _status WHERE user_name=:user_name");
+                       $sel->bindParam(":user_name", $user_name, PDO::PARAM_STR);
                        if($sel->rowCount() > 0){
                             $feh = $sel;
                             $feh->fetchAll(PDO::FETCH_ASSOC);

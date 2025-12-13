@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - ALL TALKING</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Theme Variables */
+        :root {
+            --primary-color: #128c7e;
+            --secondary-color: #075e54;
+            --background-color: #ffffff;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --input-background: #ffffff;
+            --button-primary: #128c7e;
+            --button-hover: #0e6e62;
+            --toggle-bg: #e0e0e0;
+            --toggle-slider: #ffffff;
+        }
+
+        /* Dark Theme Variables */
+        .dark-theme {
+            --primary-color: #25d366;
+            --secondary-color: #128c7e;
+            --background-color: #121212;
+            --card-background: #1e1e1e;
+            --text-color: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border-color: #333333;
+            --input-background: #2d2d2d;
+            --button-primary: #25d366;
+            --button-hover: #1da851;
+            --toggle-bg: #333333;
+            --toggle-slider: #25d366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding-bottom: 70px; /* Space for bottom nav */
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .settings-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .settings-header h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .settings-section {
+            background: var(--card-background);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-theme .settings-section {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .settings-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--toggle-slider);
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: var(--input-background);
+            color: var(--text-color);
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(18, 140, 126, 0.2);
+        }
+
+        .dark-theme .form-control:focus {
+            box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.2);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--button-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background-color: var(--input-background);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        /* Password Fields Group */
+        .password-fields {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(18, 140, 126, 0.05);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .dark-theme .password-fields {
+            background: rgba(37, 211, 102, 0.05);
+        }
+
+        .password-toggle {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-block;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            text-decoration: underline;
+        }
+
+        /* Messages */
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .message-error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-background);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover {
+            background: rgba(18, 140, 126, 0.1);
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* About Section */
+        .settings-section p {
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .settings-container {
+                padding: 15px;
+            }
+            
+            .settings-section {
+                padding: 20px;
+            }
+            
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .setting-control {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <div class="settings-header">
+            <h1><i class="fas fa-cog"></i> Settings</h1>
+        </div>
+        
+        <!-- Success/Error Messages -->
+        <div id="successMessage" class="message message-success"></div>
+        <div id="errorMessage" class="message message-error"></div>
+        
+        <div class="settings-section">
+            <h3>Appearance</h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">Dark Mode</div>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span id="themeStatus">Light</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3>Account</h3>
+            
+            <form id="updateSettingsForm">
+                <div class="form-group">
+                    <label for="settingsName" class="form-label">Full Name</label>
+                    <input type="text" id="settingsName" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="settingsEmail" class="form-label">Email Address</label>
+                    <input type="email" id="settingsEmail" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="settingsPhone" class="form-label">Phone Number</label>
+                    <input type="tel" id="settingsPhone" class="form-control" required>
+                </div>
+                
+                <!-- Password Change Section -->
+                <a href="#" class="password-toggle" id="changePasswordToggle">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+                
+                <div class="password-fields" id="passwordFields">
+                    <div class="form-group">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" id="currentPassword" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" id="newPassword" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" id="confirmPassword" class="form-control">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="updateButton" style="width: 100%;">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+        
+        <div class="settings-section">
+            <h3>Privacy</h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">Last Seen</div>
+                <div class="setting-control">
+                    <select class="form-control" id="lastSeenPrivacy">
+                        <option value="everyone">Everyone</option>
+                        <option value="contacts">My Contacts</option>
+                        <option value="nobody">Nobody</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="setting-item">
+                <div class="setting-label">Profile Photo</div>
+                <div class="setting-control">
+                    <select class="form-control" id="profilePhotoPrivacy">
+                        <option value="everyone">Everyone</option>
+                        <option value="contacts">My Contacts</option>
+                        <option value="nobody">Nobody</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="setting-item">
+                <div class="setting-label">Status</div>
+                <div class="setting-control">
+                    <select class="form-control" id="statusPrivacy">
+                        <option value="everyone">Everyone</option>
+                        <option value="contacts">My Contacts</option>
+                        <option value="nobody">Nobody</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3>About</h3>
+            <p><strong>ALL TALKING</strong> v1.0.0</p>
+            <p>A modern chat application for connecting with friends, family, and groups.</p>
+            <p>Stay connected with real-time messaging, voice and video calls.</p>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" id="logoutButton" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-comment"></i>
+            <span>Chats</span>
+        </a>
+        <a href="contacts-modal.html" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>Contacts</span>
+        </a>
+        <a href="settings.html" class="nav-item active">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </a>
+    </div>
+    
+    <script>
+        // API Configuration
+        const API_BASE_URL = '/route/index.php';
+        const UPDATE_PROFILE_ENDPOINT = API_BASE_URL + '?action=update_profile';
+        const GET_PROFILE_ENDPOINT = API_BASE_URL + '?action=get_profile';
+        const LOGOUT_ENDPOINT = API_BASE_URL + '?action=logout';
+        
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const themeStatus = document.getElementById('themeStatus');
+        const updateForm = document.getElementById('updateSettingsForm');
+        const updateButton = document.getElementById('updateButton');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const changePasswordToggle = document.getElementById('changePasswordToggle');
+        const passwordFields = document.getElementById('passwordFields');
+        const logoutButton = document.getElementById('logoutButton');
+        
+        // Get current user
+        function getCurrentUser() {
+            return {
+                name: localStorage.getItem("all-talking-name") || "",
+                email: localStorage.getItem("all-talking-email") || "",
+                phone: localStorage.getItem("all-talking-phone") || "",
+                username: localStorage.getItem("all-talking-username") || "",
+                profile: localStorage.getItem("all-talking-profile") || "",
+                id: localStorage.getItem("all-talking-id") || ""
+            };
+        }
+        
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('all-talking-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.body.classList.add('dark-theme');
+                themeToggle.checked = true;
+                themeStatus.textContent = 'Dark';
+            } else {
+                themeStatus.textContent = 'Light';
+            }
+        }
+        
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('all-talking-theme', 'dark');
+                themeStatus.textContent = 'Dark';
+            } else {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('all-talking-theme', 'light');
+                themeStatus.textContent = 'Light';
+            }
+        });
+        
+        // Toggle password fields
+        let showPasswordFields = false;
+        changePasswordToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            showPasswordFields = !showPasswordFields;
+            
+            if (showPasswordFields) {
+                passwordFields.style.display = 'block';
+                this.innerHTML = '<i class="fas fa-times"></i> Cancel Password Change';
+            } else {
+                passwordFields.style.display = 'none';
+                this.innerHTML = '<i class="fas fa-key"></i> Change Password';
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            }
+        });
+        
+        // Load user data into form
+        function loadUserData() {
+            const user = getCurrentUser();
+            
+            document.getElementById('settingsName').value = user.name;
+            document.getElementById('settingsEmail').value = user.email;
+            document.getElementById('settingsPhone').value = user.phone;
+            
+            // Load privacy settings
+            const privacySettings = JSON.parse(localStorage.getItem('all-talking-privacy') || '{}');
+            document.getElementById('lastSeenPrivacy').value = privacySettings.lastSeen || 'everyone';
+            document.getElementById('profilePhotoPrivacy').value = privacySettings.profilePhoto || 'everyone';
+            document.getElementById('statusPrivacy').value = privacySettings.status || 'everyone';
+            
+            // Also fetch fresh data from API
+            fetchProfileData();
+        }
+        
+        // Fetch profile data from API
+        async function fetchProfileData() {
+            const user = getCurrentUser();
+            
+            try {
+                const response = await fetch(GET_PROFILE_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        username: user.username
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.user) {
+                        // Update form with fresh data
+                        document.getElementById('settingsName').value = result.user.name || result.user.fullname || '';
+                        document.getElementById('settingsEmail').value = result.user.email || '';
+                        document.getElementById('settingsPhone').value = result.user.phone || result.user.phone_number || '';
+                        
+                        // Update localStorage
+                        localStorage.setItem("all-talking-name", result.user.name || result.user.fullname || '');
+                        localStorage.setItem("all-talking-email", result.user.email || '');
+                        localStorage.setItem("all-talking-phone", result.user.phone || result.user.phone_number || '');
+                        
+                        if (result.user.username) {
+                            localStorage.setItem("all-talking-username", result.user.username);
+                        }
+                        
+                        if (result.user.profile) {
+                            localStorage.setItem("all-talking-profile", result.user.profile);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching profile data:', error);
+            }
+        }
+        
+        // Update profile
+        async function updateProfile(formData) {
+            try {
+                const user = getCurrentUser();
+                
+                // Prepare request data
+                const requestData = {
+                    action: 'update_profile',
+                    user_id: user.id,
+                    name: formData.name,
+                    email: formData.email,
+                    phone: formData.phone
+                };
+                
+                // Add password data if changing password
+                if (formData.changePassword) {
+                    requestData.current_password = formData.currentPassword;
+                    requestData.new_password = formData.newPassword;
+                }
+                
+                console.log('Sending update request:', requestData);
+                
+                const response = await fetch(UPDATE_PROFILE_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                console.log('Response status:', response.status);
+                
+                const result = await response.json();
+                console.log('Response data:', result);
+                
+                if (response.ok && result.success) {
+                    return {
+                        success: true,
+                        message: result.message || 'Profile updated successfully',
+                        user: result.user
+                    };
+                } else {
+                    return {
+                        success: false,
+                        message: result.message || result.error || 'Failed to update profile'
+                    };
+                }
+            } catch (error) {
+                console.error('Update profile error:', error);
+                return {
+                    success: false,
+                    message: error.message || 'Network error. Please try again.'
+                };
+            }
+        }
+        
+        // Show message
+        function showMessage(messageElement, text, isSuccess = true) {
+            messageElement.textContent = text;
+            messageElement.style.display = 'block';
+            messageElement.className = isSuccess ? 'message message-success' : 'message message-error';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Save privacy settings
+        function savePrivacySettings() {
+            const privacySettings = {
+                lastSeen: document.getElementById('lastSeenPrivacy').value,
+                profilePhoto: document.getElementById('profilePhotoPrivacy').value,
+                status: document.getElementById('statusPrivacy').value
+            };
+            
+            localStorage.setItem('all-talking-privacy', JSON.stringify(privacySettings));
+        }
+        
+        // Form submission
+        updateForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                name: document.getElementById('settingsName').value.trim(),
+                email: document.getElementById('settingsEmail').value.trim(),
+                phone: document.getElementById('settingsPhone').value.trim(),
+                changePassword: showPasswordFields
+            };
+            
+            // Validate email
+            if (!formData.email) {
+                showMessage(errorMessage, 'Email is required', false);
+                return;
+            }
+            
+            // Validate name
+            if (!formData.name) {
+                showMessage(errorMessage, 'Name is required', false);
+                return;
+            }
+            
+            // Validate phone
+            if (!formData.phone) {
+                showMessage(errorMessage, 'Phone number is required', false);
+                return;
+            }
+            
+            // Validate password if changing
+            if (showPasswordFields) {
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (!currentPassword) {
+                    showMessage(errorMessage, 'Current password is required', false);
+                    return;
+                }
+                
+                if (!newPassword) {
+                    showMessage(errorMessage, 'New password is required', false);
+                    return;
+                }
+                
+                if (newPassword.length < 6) {
+                    showMessage(errorMessage, 'New password must be at least 6 characters', false);
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    showMessage(errorMessage, 'New passwords do not match', false);
+                    return;
+                }
+                
+                formData.currentPassword = currentPassword;
+                formData.newPassword = newPassword;
+            }
+            
+            // Disable button and show loading
+            updateButton.disabled = true;
+            updateButton.innerHTML = 'Updating... <span class="loading-spinner"></span>';
+            
+            // Send update request
+            const result = await updateProfile(formData);
+            
+            if (result.success) {
+                showMessage(successMessage, result.message, true);
+                
+                // Update localStorage with new data
+                localStorage.setItem("all-talking-name", formData.name);
+                localStorage.setItem("all-talking-email", formData.email);
+                localStorage.setItem("all-talking-phone", formData.phone);
+                
+                // Update profile initials
+                const profile = formData.name.split(' ')
+                    .map(n => n[0])
+                    .filter(Boolean)
+                    .slice(0,2)
+                    .join('')
+                    .toUpperCase();
+                localStorage.setItem("all-talking-profile", profile);
+                
+                // Reset password fields if used
+                if (showPasswordFields) {
+                    showPasswordFields = false;
+                    passwordFields.style.display = 'none';
+                    changePasswordToggle.innerHTML = '<i class="fas fa-key"></i> Change Password';
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                }
+            } else {
+                showMessage(errorMessage, result.message, false);
+            }
+            
+            // Re-enable button
+            updateButton.disabled = false;
+            updateButton.innerHTML = 'Update Profile';
+        });
+        
+        // Save privacy settings on change
+        document.getElementById('lastSeenPrivacy').addEventListener('change', savePrivacySettings);
+        document.getElementById('profilePhotoPrivacy').addEventListener('change', savePrivacySettings);
+        document.getElementById('statusPrivacy').addEventListener('change', savePrivacySettings);
+        
+        // Logout
+        logoutButton.addEventListener('click', async function() {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    const response = await fetch(LOGOUT_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            action: 'logout',
+                            user_id: localStorage.getItem("all-talking-id")
+                        })
+                    });
+                } catch (error) {
+                    console.error('Logout error:', error);
+                } finally {
+                    // Clear localStorage
+                    localStorage.removeItem("all-talking-name");
+                    localStorage.removeItem("all-talking-email");
+                    localStorage.removeItem("all-talking-phone");
+                    localStorage.removeItem("all-talking-username");
+                    localStorage.removeItem("all-talking-id");
+                    localStorage.removeItem("all-talking-profile");
+                    localStorage.removeItem("all-talking-response");
+                    
+                    // Redirect to login
+                    window.location.href = 'login.html';
+                }
+            }
+        });
+        
+        // Initialize page
+        function initPage() {
+            initTheme();
+            loadUserData();
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initPage);
+        
+        // Expected API Response Format
+        const EXPECTED_API_RESPONSE = {
+            success: true,
+            message: "Profile updated successfully",
+            user: {
+                id: 123,
+                name: "John Doe",
+                email: "john@example.com",
+                phone: "+1234567890",
+                username: "johndoe",
+                profile: "JD"
+            }
+        };
+        
+        // For debugging
+        window.debugSettings = {
+            getUser: getCurrentUser,
+            loadData: loadUserData,
+            updateProfile: updateProfile
+        };
+    </script>
+</body>
+</html>

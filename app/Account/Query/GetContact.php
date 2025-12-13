@@ -6,31 +6,29 @@ use PDO;
 use PDOException;
 use Chat\app\DTO\GetContactDTO;
 use Chat\app\Middleware\GetContactMid;
+use Chat\schema\DbConn;
 /**
- *  @OA\Get(
+ *  @OA\Post(
  *      path="/getContact_api",
- *      summary="This endpoint is used for getting contact",
- *      description="This endpoint returns all the available user name",
- *      tags={"user name"},
- *      @OA\Parameter(
- *          name="user name",
- *          in="query",
+ *      summary="This endpoint returns all the available user name",
+ *      @OA\RequestBody(
  *          required=true,
- *          @OA\Schema(type="string"),
- *          example="johndon",
- *          description="The user name searching for"
+ *          @OA\JsonContent(
+ *              required={"user_name"},
+ *              @OA\Property(property="user_name", type="string", example="fin123")
+ *          )
  *      ),
  *      @OA\Response(
  *          response=200,
- *          description="success"
+ *          description="successful"
  *      ),
- *      @OA\Response(   
+ *      @oA\Response(
  *          response=400,
- *          description="bad request, missing parametr"
+ *          description="bad request"
  *      ),
  *      @OA\Response(
  *          response=500,
- *          description="Internal server error"
+ *          description="internal server error"
  *      )
  *  )
  */
@@ -38,31 +36,28 @@ use Chat\app\Middleware\GetContactMid;
 class GetContact{
     private GetContactDTO $dto;
     private GetContactMid $mid;
-
-    public function __construct(GetContactDTO $d, GetContactMid $m){
+    private $conn;
+    public function __construct(GetContactDTO $d, GetContactMid $m, PDO $db){
         $this->dto=$d;
         $this->mid=$m;
+        $this->conn=$db;
     }
 
     public function getContact(){
         $username = $this->mid->cleanData($this->dto->user_name);
         try{
-            include($_SERVER['DOCUMENT_ROOT'].'/Schema/index.php');
-            $connector;
-            $checkUserName = $connector;
-            $checkUserName->prepare("SELECT * FROM UserData WHERE user_name LIKE :user_name");
+            $checkUserName=$this->conn->prepare("SELECT * FROM _userdata WHERE user_name LIKE :user_name");
             $ch= "%$username%";
             $checkUserName->bindParam(":user_name", $ch);
             $checkUserName->execute();
             if($checkUserName->rowCount() > 0){
-                $checkUserName=$fch;
-                $fch->fetchAll(PDO::FETCH_ASSOC);
-                $fetchUserName = $fch['user_name'];
-                $fetchPhone = $fch['phone_number'];
-                $hold = array('user_name'=>"$fetchUserName", 'phone_number'=>"$fetchPhone");
-                echo json_encode(array("status"=>"success", "response"=>"$hold"), JSON_PRETTY_PRINT);
-                http_response_code(200);
-                exit();
+                $fch=$checkUserName->fetchAll(PDO::FETCH_ASSOC);
+              foreach($fch as $value){
+                 $dis = $value['user_name'];
+                 echo json_encode(array("status"=>"success", "response"=>$dis), JSON_PRETTY_PRINT);
+                 http_response_code(200);
+                 exit();
+              }
             }
             else{
                 echo json_encode(array("status"=>"fail", "reponse"=>"user name not found"), JSON_PRETTY_PRINT);

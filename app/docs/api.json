@@ -87,6 +87,47 @@
                 }
             }
         },
+        "/edit_user_name_api": {
+            "post": {
+                "summary": "This endpoint listen to uploading and editting of user_name",
+                "operationId": "4fac67bcffbfeb7fdd5fdf2eb548455a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "new_user_name"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "example@gmail.com"
+                                    },
+                                    "new_user_name": {
+                                        "type": "string",
+                                        "example": "DockDan12"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "success"
+                    },
+                    "400": {
+                        "description": "bad resquest"
+                    },
+                    "500": {
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
         "/friends_api": {
             "post": {
                 "summary": "This endpoint listen to adding friend and fetching out total amount of friends",
@@ -138,17 +179,27 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "phone number",
-                                    "password"
+                                    "sender_id",
+                                    "message",
+                                    "time",
+                                    "receiver_id"
                                 ],
                                 "properties": {
-                                    "phone number": {
+                                    "sender_id": {
                                         "type": "string",
-                                        "example": "+329029290424"
+                                        "example": "Femi456"
                                     },
-                                    "password": {
+                                    "message": {
                                         "type": "string",
-                                        "example": "doen12345"
+                                        "example": "hello"
+                                    },
+                                    "time": {
+                                        "type": "string",
+                                        "example": "20:15"
+                                    },
+                                    "receiver_id": {
+                                        "type": "string",
+                                        "example": "shola129"
                                     }
                                 },
                                 "type": "object"
@@ -318,34 +369,73 @@
             }
         },
         "/getContact_api": {
-            "get": {
-                "tags": [
-                    "user name"
-                ],
-                "summary": "This endpoint is used for getting contact",
-                "description": "This endpoint returns all the available user name",
-                "operationId": "4aa4b72c253dbff70b78a584ce0f7cdd",
-                "parameters": [
-                    {
-                        "name": "user name",
-                        "in": "query",
-                        "description": "The user name searching for",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "example": "johndon"
+            "post": {
+                "summary": "This endpoint returns all the available user name",
+                "operationId": "0ec0ce594f1d5f2609c51546b2ac90af",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "user_name"
+                                ],
+                                "properties": {
+                                    "user_name": {
+                                        "type": "string",
+                                        "example": "fin123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
                     }
-                ],
+                },
                 "responses": {
                     "200": {
-                        "description": "success"
+                        "description": "successful"
                     },
                     "400": {
-                        "description": "bad request, missing parametr"
+                        "description": "bad request"
                     },
                     "500": {
-                        "description": "Internal server error"
+                        "description": "internal server error"
+                    }
+                }
+            }
+        },
+        "/get_all_info_api": {
+            "post": {
+                "summary": "This endpoint is used to get all visible detail about a user",
+                "operationId": "4a0dce951ef363c9f8e0e6717a6894f0",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "user_name"
+                                ],
+                                "properties": {
+                                    "user_name": {
+                                        "type": "string",
+                                        "example": "Shola123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful"
+                    },
+                    "400": {
+                        "description": "bad request"
+                    },
+                    "500": {
+                        "description": "internal server error"
                     }
                 }
             }
@@ -391,11 +481,5 @@
                 }
             }
         }
-    },
-    "tags": [
-        {
-            "name": "user name",
-            "description": "user name"
-        }
-    ]
+    }
 }

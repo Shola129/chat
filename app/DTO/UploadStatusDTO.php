@@ -4,7 +4,7 @@ namespace Chat\app\DTO;
 class UploadStatusDTO{
     public $user_name;
     public $file;
-    public $descriptions;
+    public $description;
 
     public function __construct(array $dataIn){
         $getData = get_object_vars($this);

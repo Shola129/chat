@@ -52,11 +52,12 @@
     </div>
     <script>
         async function registerData(fullnameToCome,EmailToCome, phone_numToCome, PasswordToCome){
-                const api = await fetch('http://localhost:300/registerapi',{
+            try{
+                    const api = await fetch('/index.php',{
                     method:"POST",
                     headers:{"content-type":"application/json"},
                     body:JSON.stringify({
-                        fullname:fullnameToCome,
+                        full_name:fullnameToCome,
                         email:EmailToCome,
                         phone_number:phone_numToCome,
                         password:PasswordToCome
@@ -64,13 +65,17 @@
                 });
                 const response = await api.json();
                 if(api.ok){
-                     if(response.status ==="success"){
+                     if(response.status==="success"){
                     window.location.href="login.html";
                 }
                 else{
-                      alert('Invalid email/username or password');
+                      alert('Invalid email/phone_number or password');
                 }
             }
+                }
+             catch(error){
+                console.log(error.message);
+             }   
         }
 
         document.getElementById("reg").addEventListener("click", ()=>{
@@ -83,7 +88,7 @@
             if(fname==='' || email==='' || phone_num==='' || password===''){
                 alert("all field required");
             }
-            else if(password.length < 8){
+            else if(password.length < 6){
                 alert("password must have 8 or more characters");
             }
             else if(password!==re_pwd){

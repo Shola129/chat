@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ALL TALKING</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .form-control.error {
+            border-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card card">
+            <div class="auth-header">
+                <h1><i class="fas fa-comments"></i> ALL TALKING</h1>
+                <p>Login to your account</p>
+            </div>
+            
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email or Username</label>
+                    <input type="text" id="email" class="form-control" required>
+                    <div class="error-message" id="emailError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="login">
+                    Login
+                    <span id="loadingSpinner" style="display: none;">⏳</span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="register.html">Register here</a></p>
+                <p><a href="../index.html">Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Helper functions
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+                document.getElementById(elementId.replace('Error', '')).classList.add('error');
+            }
+        }
+        
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.textContent = '';
+                el.style.display = 'none';
+            });
+            document.querySelectorAll('.form-control').forEach(el => {
+                el.classList.remove('error');
+            });
+        }
+        
+        // Login function
+        async function sendData(email, password) {
+            try {
+                console.log('Attempting login with:', { email, password });
+                
+                // ✅ FIXED: Correct endpoint and headers
+                const response = await fetch('/route/index.php', {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        action: "login", // ✅ Added action parameter
+                        email: email,
+                        password: password
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                let result;
+                try {
+                    result = await response.json();
+                    console.log('Response data:', result);
+                } catch (parseError) {
+                    console.error('Failed to parse JSON:', parseError);
+                    throw new Error('Server returned invalid response');
+                }
+                
+                if (response.ok) {
+                    if (result.status === "success") {
+                        // ✅ Store user data correctly
+                        localStorage.setItem("all-talking-name", result.name || result.full_name || "");
+                        localStorage.setItem("all-talking-email", result.email || "");
+                        localStorage.setItem("all-talking-phone", result.phone || result.phone_number || "");
+                        
+                        // Handle username - check multiple possible field names
+                        const username = result.username || result.user_name || result.email?.split('@')[0] || "";
+                        localStorage.setItem("all-talking-username", username);
+                        
+                        localStorage.setItem("all-talking-id", result.id || "");
+                        localStorage.setItem("all-talking-profile", result.profile || generateProfileInitials(result.name || result.full_name || username));
+                        
+                        // ✅ Store entire response as string for debugging
+                        localStorage.setItem("all-talking-response", JSON.stringify(result));
+                        
+                        console.log('Login successful, redirecting...');
+                        alert('Login successful! Redirecting to dashboard...');
+                        window.location.href = "dashboard.html"; // Changed from chat.html to dashboard.html
+                        return true;
+                    } else {
+                        // Handle server error response
+                        const errorMsg = result.message || result.error || 'Invalid credentials';
+                        showError('emailError', errorMsg);
+                        return false;
+                    }
+                } else {
+                    // Handle HTTP errors
+                    let errorMessage = 'Login failed';
+                    
+                    switch (response.status) {
+                        case 400:
+                            errorMessage = 'Bad request - check your input';
+                            break;
+                        case 401:
+                            errorMessage = 'Invalid email/username or password';
+                            break;
+                        case 404:
+                            errorMessage = 'User not found';
+                            break;
+                        case 422:
+                            errorMessage = result.message || 'Invalid data provided';
+                            break;
+                        case 500:
+                            errorMessage = 'Server error - please try again later';
+                            break;
+                        default:
+                            errorMessage = `Error ${response.status}: ${result.message || 'Login failed'}`;
+                    }
+                    
+                    showError('emailError', errorMessage);
+                    return false;
+                }
+                
+            } catch (error) {
+                console.error('Network or other error:', error);
+                showError('emailError', error.message || 'Network error. Please check your connection.');
+                return false;
+            }
+        }
+        
+        // Generate profile initials from name
+        function generateProfileInitials(name) {
+            return name.split(' ')
+                .map(part => part[0])
+                .filter(Boolean)
+                .slice(0, 2)
+                .join('')
+                .toUpperCase() || 'U';
+        }
+        
+        // Validate login form
+        function validateForm(email, password) {
+            clearErrors();
+            let isValid = true;
+            
+            if (!email || email.trim() === '') {
+                showError('emailError', 'Email or username is required');
+                isValid = false;
+            }
+            
+            if (!password || password.trim() === '') {
+                showError('passwordError', 'Password is required');
+                isValid = false;
+            } else if (password.length < 6) { // Changed from 8 to 6 to match registration
+                showError('passwordError', 'Password must be at least 6 characters');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // Form submission handler
+        document.getElementById("loginForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            
+            if (validateForm(email, password)) {
+                const loginBtn = document.getElementById("login");
+                
+                // Disable button and show loading
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = 'Logging in... <span id="loadingSpinner">⏳</span>';
+                
+                // Perform login
+                const success = await sendData(email, password);
+                
+                // Re-enable button if login failed
+                if (!success) {
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = 'Login';
+                }
+            }
+        });
+        
+        // Press Enter to submit
+        document.getElementById("password").addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                document.getElementById("loginForm").dispatchEvent(new Event("submit"));
+            }
+        });
+        
+        // Debug: Log expected API format
+        console.log('Expected API Request Format:');
+        console.log({
+            action: "login",
+            email: "user@example.com",
+            password: "password123"
+        });
+        
+        console.log('Expected API Response Format (Success):');
+        console.log({
+            status: "success",
+            message: "Login successful",
+            id: 123,
+            name: "John Doe",
+            email: "john@example.com",
+            phone: "+1234567890",
+            username: "johndoe",
+            profile: "JD"
+        });
+        
+        console.log('Expected API Response Format (Error):');
+        console.log({
+            status: "error",
+            message: "Invalid credentials"
+        });
+    </script>
+</body>
+</html>
